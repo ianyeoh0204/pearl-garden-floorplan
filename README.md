@@ -2,7 +2,11 @@
 
 **Revision 02** · Non-corner apartment · Three bedrooms · Two bathrooms
 
-Download [index.html](index.html) with GitHub’s **Download raw file** button and open it in a browser. The planner works offline. The [three A3 sheets](plans/floor-plans.pdf) are drawn at 1 to 50 when printed at actual size.
+**[Open the interactive floor plan](https://ianyeoh0204.github.io/pearl-garden-floorplan/)**  ·  [View the three printable sheets](https://ianyeoh0204.github.io/pearl-garden-floorplan/plans/floor-plans.pdf)
+
+Open the plan on a phone or computer without signing in. Choose **Current** or **Proposed** to compare furniture and **Fixed only** to see the bedroom route.
+
+For offline use, download [index.html](index.html) with the **Download raw file** button and open it in a browser. Print the A3 sheets at actual size for a scale of 1 to 50.
 
 | Drawing | What to look for |
 | --- | --- |
