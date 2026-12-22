@@ -1,0 +1,50 @@
+{
+ "revision": 2,
+ "description": "Centimetres in plan. The teal corner is (0,0). Right is toward the kitchen. Down is toward the TV wall.",
+ "pitch": 40.5,
+ "lowerCeiling": 252.0,
+ "acWidth": 78,
+ "hall": {
+  "width": 293,
+  "extension": 234,
+  "tvToTeal": 325,
+  "tealToDining": 445,
+  "passage": 315,
+  "sliderTop": 296,
+  "sliderBottom": 103,
+  "doorHinge": 303,
+  "doorLeaf": 92
+ },
+ "inferred": {
+  "kitchenEdge": 545,
+  "kitchenEnd": 64,
+  "balconyDepth": 103,
+  "bedroom3Edge": 348,
+  "bedroom2Edge": 460,
+  "passageEdge": 126,
+  "bathEdge": 163,
+  "mainPartition": 613,
+  "mainEnd": 934,
+  "ensuiteEnd": 856
+ },
+ "furniture": [
+  [ "sofa", "Black sofa", "sofa", 177, 80, [ 248, 10, 90 ], [ -102, 45, 0 ] ],
+  [ "love", "Loveseat", "love", 156, 78, [ -101, 44, 0 ], null ],
+  [ "table", "Smoked glass table", "table", 85, 143, [ 166, -256, 0 ], [ 155, -260, 0 ] ],
+  [ "chair1", "Dining chair 1", "chair", 45, 49, [ 106, -224, -90 ], [ 96, -228, -90 ] ],
+  [ "chair2", "Dining chair 2", "chair", 45, 49, [ 106, -288, -90 ], [ 96, -292, -90 ] ],
+  [ "chair3", "Dining chair 3", "chair", 45, 49, [ 226, -224, 90 ], [ 214, -228, 90 ] ],
+  [ "chair4", "Dining chair 4", "chair", 45, 49, [ 226, -288, 90 ], [ 214, -292, 90 ] ],
+  [ "chair5", "Dining chair 5", "chair", 45, 49, [ 166, -169, 180 ], null ],
+  [ "chair6", "Dining chair 6", "chair", 45, 49, [ 166, -343, 0 ], null ],
+  [ "rug", "Woven rug", "rug", 204, 198, null, [ -84, 159, 0 ] ],
+  [ "coffee", "Coffee table", "coffee", 79, 62, null, [ -76, 158, 0 ] ],
+  [ "bench", "Slim bench", "bench", 111, 33, null, [ 271, 29, 90 ] ],
+  [ "plant", "Potted plant", "plant", 42, 42, null, [ 265, -58, 0 ] ],
+  [ "lamp", "Floor lamp", "lamp", 28, 28, null, [ 24, 41, 0 ] ],
+  [ "mainBed", "Main bed option", "bed", 161, 210, null, [ -330, -784, 90 ] ],
+  [ "twin", "Bedroom 2 bed option", "bed", 108, 202, null, [ -330, -528, 90 ] ],
+  [ "single", "Bedroom 3 bed option", "bed", 106, 201, null, [ -233, -129, 180 ] ],
+  [ "side", "Bedside table", "side", 40, 41, null, [ -412, -674, 0 ] ]
+ ]
+}

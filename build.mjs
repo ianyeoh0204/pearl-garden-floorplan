@@ -1,0 +1,12 @@
+import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const source=name=>read('src/'+name,'utf8');
+const layout=JSON.parse(source('layout.json'));
+const renderCode='const home='+JSON.stringify(layout)+';\n'+source('draw.js');
+const ctx={};
+runInNewContext(renderCode+'\nthis.plans=titles.map((title,preset)=>svg({preset,grid:true,labels:true,dims:true,route:preset===0,loc:makePreset(preset)}));',ctx);
+mkdirSync('plans',{recursive:true});
+for(const [i,k] of ['fixed','current','proposed'].entries())write('plans/'+k+'.svg',ctx.plans[i]);
+const html=source('page.html').replace('<!--PROGRAM-->',()=>'<script>\n"use strict";\n'+renderCode+'\n'+source('controls.js')+'\n</script>');
+write('index.html',html);
+console.log('Built index.html and three SVGs');
