@@ -22,7 +22,18 @@ function dimension(x,y,length,rot,caption){
  return group(x,y,rot,seg(0,0,length,0,accent,1.7)+seg(0,-10,0,10,accent,1.7)+seg(length,-10,length,10,accent,1.7)+
  seg(-5,5,5,-5,accent,2.4)+seg(length-5,5,length+5,-5,accent,2.4)+tag(a,0,caption,19,caption.length*11+18,0,accent));
 }
-function buildBase(grid=true){
+// With a collector, also emit the exact wall centres, openings and fixed footprints
+// to the model builder. Both projections share a single coordinate system.
+function structure(){
+ const model={walls:[],openings:[],doors:[],fixtures:{}};
+ buildBase(false,model);
+ return model
+}
+function buildBase(grid=true,model=null){
+ function fixture(key,x,y,w,d,...style){
+  if(model)model.fixtures[key]=[x,y,w,d];
+  return box(x,y,w,d,...style)
+ }
  const w=ink,h=light, floor='#f7f3ea',bed='#eef2ee',wet='#dcece9',rim='#7d9993',fitted='#c6b9a5',edge='#80725f';
  let s=box(-B,0,B+W,T,floor)+box(0,-L,W,L,floor)+box(-C,-M,C,M-P,bed)+box(-B3,-P,B3,P,bed)+box(-B2,-M,B2-C,M-P,bed)+box(-B2,-N,B2,N-M,bed)+box(0,-EN,F,EN-L,wet)+box(-B-A,0,A,T,'#e3ebe7')+box(W+5,-L,E-W-5,L-KE,'#eee8dc');
  if(grid){
@@ -34,7 +45,7 @@ function buildBase(grid=true){
   for(let y=30;y<T;y+=30)s+=seg(-B-A,y,-B,y,'#c7d6d0',1);
   for(let x=30;x<A;x+=30)s+=seg(-B-x,0,-B-x,T,'#c7d6d0',1);
  }
- const wall=(x,y,a,b,c=h,d=10)=>{s+=box(Math.min(x,a)-d/2,Math.min(y,b)-d/2,Math.abs(a-x)+d,Math.abs(b-y)+d,c)};
+ const wall=(x,y,a,b,c=h,d=10)=>{if(model)model.walls.push([x,y,a,b,d,c===ink?'observed':'inferred']);s+=box(Math.min(x,a)-d/2,Math.min(y,b)-d/2,Math.abs(a-x)+d,Math.abs(b-y)+d,c)};
  // Connections from the dining area are known. The wing envelope is still estimated.
  wall(-B2-5,-N-5,-5,-N-5);wall(-5,-N-5,-5,-EN-5);wall(-5,-EN-5,F+5,-EN-5);
  wall(F+5,-EN-5,F+5,-L-5);wall(-B2-5,-N-5,-B2-5,-P+5);
@@ -51,6 +62,7 @@ function buildBase(grid=true){
  wall(-B-A-3,0,-B-5,0,rim,6);
  // Windows, grilles and sliding tracks
  function glazing(x,y,len,rot,nd=3,depth=10){
+  if(model)model.openings.push([x,y,len,rot,nd,depth]);
   let g=box(0,-depth/2,len,depth,'#f9fffe',rim,1.9)+seg(0,0,len,0,rim,1.6);
   for(let i=1;i<nd;i++)g+=seg(len*i/nd,-depth/2,len*i/nd,depth/2,rim,2.4);
   s+=group(x,y,rot,g)
@@ -65,6 +77,7 @@ function buildBase(grid=true){
  s+=seg(W+5,-K1,W+5,-K2,rim,1,'5 4')+seg(W-6,-K1,W+16,-K1,w,2)+seg(W-6,-K2,W+16,-K2,w,2);
  // A dashed swing is a working assumption. Hinge, closed leaf end and swung leaf end.
  function door(x,y,u,v,a,b,col=rim){
+  if(model)model.doors.push([x,y,u,v,a,b]);
   let p=[];
   for(let i=0;i<=28;i++){let ang=i*Math.PI/56;p.push([x+Math.cos(ang)*(u-x)+Math.sin(ang)*(a-x),y+Math.cos(ang)*(v-y)+Math.sin(ang)*(b-y)])}
   s+=line(p,col,1.6,'5 5')+seg(x,y,a,b,col,3.8)+dot(x,y,3,col);
@@ -85,24 +98,24 @@ function buildBase(grid=true){
  // High-level air conditioners sit above the furniture.
  s+=box(44,-L,home.acWidth,17,'#fffefa','#607976',1.25,3)+seg(48,-L+14,44+home.acWidth-4,-L+14,'#607976',1);
  s+=txt(44+home.acWidth/2,-L+11,'AC',10,ink);
- s+=box(-165,T-47,230,47,'#584e45','#493e38',1.7,3);
+ s+=fixture('tv',-165,T-47,230,47,'#584e45','#493e38',1.7,3);
  for(let j=0;j<3;j++)s+=box(-158+73*j,T-42,70,34,'#706358','#50443b',1,1);
  s+=txt(-50,T-22,'TV console',17,'#fffbf0');
  s+=box(-89,T-15,78,14,'#fffefa','#607976',1.25,3)+txt(-50,T-4,'AC',10,ink);
- s+=box(-344,-P-57,123,53,'#cbc5b6',edge,1.4,11)+box(-311,-P-24,50,6,'#546161','none',0,2);
- s+=box(-176,-60,106,47,'#736559',edge,1.4,3)+box(-69,-208,57,195,fitted,edge,1.4);
+ s+=fixture('desk2',-344,-P-57,123,53,'#cbc5b6',edge,1.4,11)+box(-311,-P-24,50,6,'#546161','none',0,2);
+ s+=fixture('desk3',-176,-60,106,47,'#736559',edge,1.4,3)+fixture('wardrobe',-69,-208,57,195,fitted,edge,1.4);
  for(let k=0;k<4;k++)s+=seg(-63,-205+49*k,-63,-165+49*k,'#987c5c',2.5)+seg(-68,-160+49*k,-13,-160+49*k,edge,1.4);
  // Kitchen, washer, double-bowl sink, hob, counter return and fridge
- s+=box(E-63,-L+87,62,L-KE-93,'#9facac','#748486',1.4)+box(W+83,-KE-64,E-W-146,58,'#9facac','#748486',1.4);
- s+=box(W+17,-KE-70,61,63,'#fcfaf4',edge,1.8,5)+seg(W+20,-KE-63,W+75,-KE-63,edge,2);
- s+=box(E-70,-L+12,67,66,'#c3cac8','#808e89',1.5,5)+dot(E-36,-L+45,22,'#829792','#dce7e4',3);
- s+=box(E-57,-339,47,90,'#c7d1d0','#647977',1.5,4);
+ s+=fixture('run',E-63,-L+87,62,L-KE-93,'#9facac','#748486',1.4)+fixture('return',W+83,-KE-64,E-W-146,58,'#9facac','#748486',1.4);
+ s+=fixture('fridge',W+17,-KE-70,61,63,'#fcfaf4',edge,1.8,5)+seg(W+20,-KE-63,W+75,-KE-63,edge,2);
+ s+=fixture('washer',E-70,-L+12,67,66,'#c3cac8','#808e89',1.5,5)+dot(E-36,-L+45,22,'#829792','#dce7e4',3);
+ s+=fixture('sink',E-57,-339,47,90,'#c7d1d0','#647977',1.5,4);
  for(const y of [-334,-291])s+=box(E-53,y,38,36,'#dce4e2','#849393',1,4)+dot(E-31,y+17,3,'#7f9492');
- s+=box(E-55,-232,45,80,'#313e3e','none',0,5)+dot(E-32,-211,13,'#475859','#829090',1.2)+dot(E-32,-172,12,'#475859','#829090',1.2);
+ s+=fixture('hob',E-55,-232,45,80,'#313e3e','none',0,5)+dot(E-32,-211,13,'#475859','#829090',1.2)+dot(E-32,-172,12,'#475859','#829090',1.2);
  // Indicative wet room fixtures
- s+=box(4,-L-57,F-8,49,'#b9cec8','#8eaba9',1.6,3)+box(26,-L-51,58,36,'#fafdfa','#869e99',1.6,13)+dot(55,-L-34,2.6,rim);
- s+=box(5,-EN+6,F-10,62,'#f5f8f6',rim,1.6,6)+box(13,-EN+12,F-26,49,'#d5e6e3',rim,1.2,19)+dot(27,-EN+36,3,rim);
- s+=box(10,-669,58,43,'#b9cec8',rim,1.4,4)+oval(39,-647,22,14,paper,rim);
+ s+=fixture('vanity',4,-L-57,F-8,49,'#b9cec8','#8eaba9',1.6,3)+box(26,-L-51,58,36,'#fafdfa','#869e99',1.6,13)+dot(55,-L-34,2.6,rim);
+ s+=fixture('tub',5,-EN+6,F-10,62,'#f5f8f6',rim,1.6,6)+box(13,-EN+12,F-26,49,'#d5e6e3',rim,1.2,19)+dot(27,-EN+36,3,rim);
+ s+=fixture('basin',10,-669,58,43,'#b9cec8',rim,1.4,4)+oval(39,-647,22,14,paper,rim);
  for(let j of [-600,-625]){const a=j===-600?1:-1;s+=group(124,j, a===1?0:180,box(-20,0,40,18,paper,rim,1.5,3)+box(-18,18,36,46,paper,rim,1.4,16))}
  return s
 }

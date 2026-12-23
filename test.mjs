@@ -36,3 +36,50 @@ const json=JSON.parse(await output.text());assert.equal(json.layouts.length,3)
 els.get('upload').files=[output];await els.get('upload').onchange();assert.equal(els.get('message').textContent,'Arrangements restored.')
 els.get('export').onclick();assert((await output.text()).startsWith('<svg'))
 console.log('Three presets validated. Furniture actions, undo, blocked positions, ruler, layers, zoom, file restore and SVG passed.')
+
+import {inflateSync} from 'node:zlib'
+import {createHash} from 'node:crypto'
+const digest=data=>createHash('sha256').update(data).digest('hex')
+const pkg=JSON.parse(read('assets/scene.json','utf8')),src=read('model/structure.json')
+const {layout,structure}=JSON.parse(src)
+assert.equal(digest(src),pkg.source)
+assert.deepEqual(layout,JSON.parse(read('src/layout.json','utf8')))
+const binary=read('assets/apartment.bin')
+assert.equal(digest(binary),pkg.geometry)
+const unpacked=inflateSync(binary)
+assert.equal(unpacked.length,pkg.bytes)
+let cursor=0
+const extent={},align=n=>Math.ceil(n/4)*4
+for(const [assembly,material,n,ni] of pkg.groups){
+ assert(pkg.mats[material]&&ni%3===0)
+ const e=extent[assembly]??=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]
+ for(let i=0;i<n;i++)for(let axis=0;axis<3;axis++){
+  const pos=unpacked.readInt16LE(cursor+(i*3+axis)*2)
+  e[axis]=Math.min(e[axis],pos);e[axis+3]=Math.max(e[axis+3],pos)
+ }
+ cursor=align(cursor+n*10)
+ const bytes=n<65536?2:4
+ for(let i=0;i<ni;i++)assert(unpacked.readUIntLE(cursor+i*bytes,bytes)<n,'vertex outside its assembly')
+ cursor=align(cursor+bytes*ni)
+}
+assert.equal(cursor,pkg.bytes)
+assert.equal(extent.Walls[5],layout.lowerCeiling*10)
+for(const [id,name,kind,w,d] of layout.furniture){
+ const e=extent[kind==='chair'?'chair1':id];assert(e,name)
+ for(const [axis,size] of [[0,w],[1,d]]){
+  assert(Math.abs(e[axis]+size*5)<12&&Math.abs(e[axis+3]-size*5)<12,name+' size')
+ }
+}
+for(const [group,key] of Object.entries({'Media console':'tv',Closet:'wardrobe',Study:'desk2','Writing desk':'desk3',Washer:'washer',Fridge:'fridge'})){
+ const [x,y,w,d]=structure.fixtures[key],e=extent[group]
+ for(const [i,val] of [[0,x],[1,-y-d],[3,x+w],[4,-y]])assert(Math.abs(e[i]-val*10)<8,group)
+}
+assert.equal(structure.doors.length,6)
+assert.equal(structure.openings.length,8)
+assert.equal(Object.keys(pkg.cams).length,12)
+for(const key of Object.keys(pkg.cams))assert(html.includes('value="'+key+'"'))
+for(const name of ['fixed','current','proposed'])for(const k of ['01','02','plan',...(name==='current'?['04']:[])]){
+ const f=read('assets/'+name+'-'+k+'.webp')
+ assert.equal(f.toString('ascii',8,12),'WEBP')
+}
+console.log('3D mesh indices, heights, 18 pieces, fitted footprints, openings, 12 cameras and 10 renders passed.')

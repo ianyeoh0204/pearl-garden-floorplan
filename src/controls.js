@@ -45,14 +45,15 @@ function paint(){
    for(const pt of marks)s+=dot(...pt,6,accent,paper,2)
  }
  drawing.innerHTML=s;
+ if(typeof syncScene==='function')syncScene();
 }
 function panel(){
  document.querySelectorAll('[data-index]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.textContent=['Fixed only','Current','Proposed'][i]+(dirty(i)?' *':'')});
  $('headline').textContent=dirty(index)?'Your arrangement':titles[index];
  $('intro').textContent=dirty(index)?'Your edits are kept in this view. Save the layout before closing the page.':[
  'From dining, Bedroom 3 is on the left and Bedroom 2 is straight ahead. Turn right for the shared bathroom and main bedroom.',
- 'The sofa sits beside the kitchen and the loveseat faces the TV console. The entrance beyond the front door is still unverified.',
- 'Move the sofa to the teal wall. Try a slim bench near the kitchen and four dining chairs. The beds are optional size tests.'][index];
+ 'The long sofa is beside the kitchen. The loveseat faces the TV unit. The outer entrance is unverified. Bedroom and bathroom details are estimates.',
+ 'The sofa faces the TV from the teal wall. A bench frees up space by the kitchen. The beds illustrate possible sizes.'][index];
  $('piece').innerHTML='<option value="">Select a piece…</option>'+ids.map(id=>'<option value="'+id+'">'+items[id].name+(loc()[id]?'':' · set aside')+'</option>').join('');
  $('piece').value=current;
  const item=items[current],p=loc()[current];
@@ -118,7 +119,20 @@ function point(e,matrix){
  const r=q.matrixTransform(matrix||drawing.getScreenCTM().inverse());return [r.x,r.y]
 }
 drawing.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*.002,-.25,.25)),point(e))},{passive:false});
+const touches2=new Map();
+let pinch2=null;
+function twoPoint(){
+ const [a,b]=Array.from(touches2.values());
+ return {clientX:(a.x+b.x)*.5,clientY:(a.y+b.y)*.5,d:Math.hypot(a.x-b.x,a.y-b.y)}
+}
 drawing.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'&&!measuring){
+  touches2.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  drawing.setPointerCapture(e.pointerId);
+  if(touches2.size>1){
+   drag=null;drawing.classList.remove('dragging');pinch2=twoPoint();panel();return
+  }
+ }
  if(e.button!==0||!e.isPrimary||drag)return;
  const a=point(e);
  if(measuring){if(marks.length===2)marks=[];marks.push(a);$('measureNote').textContent='Select the end point';paint();return}
@@ -128,6 +142,15 @@ drawing.addEventListener('pointerdown',e=>{
  drawing.classList.add('dragging');refresh()
 });
 drawing.addEventListener('pointermove',e=>{
+ if(touches2.has(e.pointerId)){
+  touches2.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch2&&touches2.size>=2){
+   const q=twoPoint(),prev=point(pinch2);
+   if(q.d>2&&pinch2.d>2)zoom(pinch2.d/q.d,prev);
+   const after=point(q);view[0]+=prev[0]-after[0];view[1]+=prev[1]-after[1];show();pinch2=q;
+   return
+  }
+ }
  if(!drag||e.pointerId!==drag.pid)return;
  const pt=point(e,drag.matrix),x=pt[0]-drag.a[0],y=pt[1]-drag.a[1];
  if(drag.id){
@@ -137,7 +160,10 @@ drawing.addEventListener('pointermove',e=>{
   loc()[drag.id]=q;paint();$('warning').textContent=problem()
  }else{view[0]=drag.view[0]-x;view[1]=drag.view[1]-y;show()}
 });
-function stop(e){if(!drag||drag.pid!==e.pointerId)return;drag=null;drawing.classList.remove('dragging');panel()}
+function stop(e){
+ touches2.delete(e.pointerId);
+ if(touches2.size<2)pinch2=null;
+ if(!drag||drag.pid!==e.pointerId)return;drag=null;drawing.classList.remove('dragging');panel()}
 for(const k of ['pointerup','pointercancel','lostpointercapture'])drawing.addEventListener(k,stop);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){measure(false);current='';refresh();return}
