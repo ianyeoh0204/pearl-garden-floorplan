@@ -1,5 +1,5 @@
 {
- "revision": 3,
+ "revision": 4,
  "description": "Centimetres in plan. The teal corner is (0,0). Right is toward the kitchen. Down is toward the TV wall.",
  "pitch": 40.5,
  "lowerCeiling": 252.0,
@@ -49,9 +49,9 @@
   [ "plant", "Potted plant", "plant", 42, 42, null, [ 265, -58, 0 ] ],
   [ "lamp", "Floor lamp", "lamp", 28, 28, null, [ 24, 41, 0 ] ],
   [ "mainBed", "Main double bed", "bed", 158, 198, [ -304, -728, 180 ], [ -304, -728, 180 ] ],
-  [ "twin", "Bedroom 2 left bed", "bed", 93, 196, [ -369, -365, -90 ], [ -369, -365, -90 ] ],
-  [ "second", "Bedroom 2 right bed", "bed", 93, 196, [ -369, -557, -90 ], null ],
-  [ "single", "Bedroom 3 single", "bed", 97, 198, [ -243, -252, -90 ], [ -243, -252, -90 ] ],
-  [ "side", "Bedside table", "side", 40, 41, null, [ -318, -179, 0 ] ]
+  [ "twin", "Bedroom 3 left bed", "bed", 93, 196, [ -244, -61, -90 ], [ -244, -61, -90 ] ],
+  [ "second", "Bedroom 3 right bed", "bed", 93, 196, [ -244, -253, -90 ], null ],
+  [ "single", "Bedroom 2 single bed", "bed", 97, 198, [ -369, -550, -90 ], [ -369, -550, -90 ] ],
+  [ "side", "Bedside table", "side", 40, 41, null, [ -444, -471, 0 ] ]
  ]
 }

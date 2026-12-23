@@ -61,7 +61,7 @@ function installViews(){
 
   $('help').textContent=plan?savedHelp:'Use Move furniture in the 3D overview to drag pieces. Changes appear in the 2D plan too. You can also use the arrow keys to move a selected piece by 5 cm.';
   if(real){
-   $('hint3').textContent=overview?(edit?'Drag furniture to reposition it. Drag empty space to orbit.':'Drag to orbit. Pinch to zoom. Use two fingers to pan. '+($('pins').checked?'Tap a room to enter.':'Choose a room above.')):camera==='TwinDesk'?'Drag to look around. The desk and wardrobe may be on the other side of the door.':'Drag to look around. Use the arrows or W A S D to walk. Doors and room details are approximate.';
+   $('hint3').textContent=overview?(edit?'Drag furniture to reposition it. Drag empty space to orbit.':'Drag to orbit. Pinch to zoom. Use two fingers to pan. '+($('pins').checked?'Tap a room to enter.':'Choose a room above.')):'Drag to look around. Use the arrows or W A S D to walk. Doors and room details are approximate.';
   }else if(!plan)updatePreview();
   if(real&&viewer){viewer.resize();viewer.sync()}
  }
@@ -99,7 +99,7 @@ function installViews(){
    unavailable=false;preview=false;controls();load()
   }else{
    angle.value=({Overview:'plan',Main:'01',Teal:'01',Door:'01',Dining:'02',Reverse:'02',Kitchen:'04',Landing:'13',
-    MainBed:'06',Bed2:'07',Bed3:'08',Shared:'09',Ensuite:'10',Headboard:'15',Shower:'18',TwinDesk:'07',SingleDesk:'08'})[camera]||'plan';
+    MainBed:'06',Bed2:'07',Bed3:'08',Shared:'09',Ensuite:'10',Headboard:'15',Shower:'18',TwinDesk:'08',SingleDesk:'07'})[camera]||'plan';
    preview=true;controls()
   }
  };

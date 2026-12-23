@@ -17,7 +17,7 @@ def wardrobe(g,key,n,m,r=0,niche=False,louvres=False):
     for j in range(n):
         y=j*.46
         for lo,hi in [(.075,1.82),(1.831,2.484)]:
-            if niche and j==n-1 and lo<.1:
+            if niche and j==0 and lo<.1:
                 span('Niche back',.528,.552,y,y+.46,lo,hi,kedge)
                 for v in [y,y+.436]:span('Gable',.025,.56,v,v+.023,lo,hi,m)
                 for z in [.074,.762,1.116,1.46,1.814]:
@@ -26,7 +26,9 @@ def wardrobe(g,key,n,m,r=0,niche=False,louvres=False):
                 continue
             span('Carcass',.032,.55,y,y+.46,lo-.004,hi+.005,kedge if m!=shoe else shoe)
             span('Leaf',.0,.033,y+.004,y+.456,lo,hi,m,.005)
-            handle(-.001,y+(.047 if j%2 or j==n-1 else .413),1.008 if lo<1 else lo+.132,False,.139)
+            pull=.047 if j%2 or j==n-1 else .413
+            if niche:pull=.413 if j%2==0 else .047
+            handle(-.001,y+pull,1.008 if lo<1 else lo+.132,False,.139)
             if louvres and lo<1:
                 for z0,z1 in [(.176,.641),(.815,1.64)]:
                     span('Louvre inset',-.009,.00,y+.085,y+.375,z0,z1,graph,.003)
@@ -41,8 +43,8 @@ def wardrobe(g,key,n,m,r=0,niche=False,louvres=False):
     fit_group(g,key)
     group('Cut')
     span('Cabinet top',*limits(key),1.089,1.103,m,.003)
-wardrobe('Closet','wardrobe',4,dove)
-wardrobe('Twin closet','closet2',4,oat,niche=True)
+wardrobe('Closet','closet2',4,dove)
+wardrobe('Twin closet','closet3',4,oat,niche=True)
 wardrobe('Main closet','closetMain',5,maple,R)
 wardrobe('Entry storage','entryCab',5,shoe,R)
 wardrobe('Shoe cabinet','shoes',2,shoe,pi,louvres=True)
@@ -91,14 +93,15 @@ span('Corridor ceiling',gateX,gateX+1.65,-5.9,1.95,H,H+.06,ceil)
 group('Light')
 light('Landing fluorescent',(4.055,-1.154,2.38),96,1.11,'fff9ef')
 light('Common corridor',(6.226,-2,2.29),88,1.42,'f9f6ff')
-# A writing surface beside the niche and the table between the two beds
+# Bedroom 3. The writing surface runs from the ivory niche towards the left bed.
 group('Writing desk')
-span('Writing surface',-2.60,-1.79,5.59,6.06,.727,.771,kblack,.008)
-span('Gable',-2.60,-2.565,5.603,6.059,.005,.727,oat,.005)
-for x in [-2.595,-2.194]:
-    box('Drawer',(x+.2,5.829,.668),(.394,.446,.119),oat,.004)
-    rod('Pull',(x+.135,5.578,.662),(x+.265,5.578,.662),.008,chrome)
-fit_group('Writing desk','desk2')
+x0,x1,y0,y1=limits('desk3')
+span('Writing surface',x0,x1,y0,y1,.727,.771,kblack,.008)
+span('Gable',x0,x0+.035,y0,y1-.01,.005,.727,oat,.005)
+for x in [x0+.25*(x1-x0),x0+.75*(x1-x0)]:
+    box('Drawer',(x,(y0+y1)/2,.668),((x1-x0)/2-.007,y1-y0-.042,.119),oat,.004)
+    rod('Pull',(x-.065,y1-.008,.662),(x+.065,y1-.008,.662),.008,chrome)
+fit_group('Writing desk','desk3')
 group('Centre table')
 span('Top',-4.72,-4.21,4.19,5.02,.723,.764,kblack,.006)
 for y in [4.19,4.988]:span('Side',-4.72,-4.23,y,y+.032,.015,.724,oat,.005)
@@ -106,23 +109,25 @@ for y in [4.20,4.61]:
     box('Drawer',(-4.473,y+.199,.661),(.476,.397,.121),oat,.006)
     rod('Pull',(-4.212,y+.137,.662),(-4.212,y+.26,.662),.008,chrome)
 fit_group('Centre table','centreDesk')
-# The room on the left has a long, rounded desk and one bed.
+group('Decor')
+for label in ['twin','second']:
+    y=-specs[label][5][1]/100
+    box('Small shelf',(-B3+.13,y,1.036),(.24,.48,.038),oat,.009)
+    box('Shelf bracket',(-B3+.07,y,.968),(.099,.071,.113),oat,.005)
+# Bedroom 2. The curved writing desk faces the single bed across the room.
 group('Study')
 rr('Curved desk',(-2.305,.384,.76),2.23,.544,.047,.203,dove,10,.006)
 for z in [.07,.292,.505]:
     rr('Open shelf',(-1.468,.384,z),.524,.533,.034,.192,dove,10,.004)
 for x in [-3.316,-1.732]:box('Pedestal side',(x,.384,.386),(.032,.489,.708),dove,.004)
 span('Rear apron',-3.325,-1.335,.142,.172,.262,.734,dove,.003)
-fit_group('Study','desk3')
+fit_group('Study','desk2')
 group('Decor')
-for y in [3.666,5.584]:
-    box('Small shelf',(-4.611,y,1.036),(.24,.48,.038),oat,.009)
-    box('Shelf bracket',(-4.669,y,.968),(.099,.071,.113),oat,.005)
 for z in [.90,1.196,1.486]:
-    span('Corner shelf',-3.468,-3.18,2.746,3.026,z,z+.026,dove,.003)
-for y in [2.746,3.004]:span('Shelf gable',-3.465,-3.183,y,y+.022,.909,1.507,dove,.004)
-box('Wall plate',(-1.118,3.018,1.725),(.084,.061,.135),blk,.005)
-cyl('Bedside sconce',(-1.118,2.956,1.728),.061,.228,blk,24,b=.005)
+    span('Corner shelf',-B2+.012,-B2+.30,M-.354,M-.074,z,z+.026,dove,.003)
+for y in [M-.354,M-.096]:span('Shelf gable',-B2+.015,-B2+.297,y,y+.022,.909,1.507,dove,.004)
+box('Wall plate',(-2.226,M-.082,1.725),(.084,.061,.135),blk,.005)
+cyl('Bedside sconce',(-2.226,M-.144,1.728),.061,.228,blk,24,b=.005)
 # Master fitted surround. The movable bed sits within the two nightstands.
 group('Headwall')
 span('Timber headwall',*limits('headwall'),.011,H,maple,.008)

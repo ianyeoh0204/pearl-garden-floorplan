@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 data=json.loads(Path('src/layout.json').read_text())
 w,h=landscape(A3)
 c=canvas.Canvas('plans/floor-plans.pdf',pagesize=(w,h),invariant=1,pageCompression=1)
-c.setTitle("Pearl Garden | Floor plans | Revision 03")
+c.setTitle("Pearl Garden | Floor plans | Revision 04")
 c.setAuthor("Pearl Garden")
 dark='#193C3B';gray='#4E6763';green='#096C60';red='#9F4A23';hair='#CBD7D0'
 R='Helvetica';B='Helvetica-Bold';S='Times-Roman'
@@ -70,13 +70,13 @@ a=data['hall']
 dims=[('Picture wall to sofa wall',a['width']),('TV wall to teal wall',a['tvToTeal']),('Balcony doors to sofa wall',a['width']+a['extension']),('TV wall to dining window wall',a['tvToTeal']+a['tealToDining'])]
 details=[
  ("Fixed features","Enter through the white grille. As you face the balcony, the dark cupboards turn the corner on your right. The narrow door leaf sits beside the wider one.",
- "BEDROOM ROUTE","From the dining area, Bedroom 3 is on the left and Bedroom 2 is straight ahead. Turn right for the common bathroom and main bedroom.",
+ "BEDROOM ROUTE","From dining, Bedroom 3 (twin beds) is on the left and Bedroom 2 (single bed) is straight ahead. Turn right for the common bathroom and main bedroom.",
  "BATHROOMS","The en suite has a bathtub, a pedestal basin and a storage heater. The shared bathroom has a shower and a tiled vanity facing the toilet."),
  ("Current furniture","The long sofa sits beside the kitchen. The loveseat faces the TV and the glass table seats six. Personal belongings have been left out.",
- "BEDROOMS","Bedroom 2 has two single beds with a desk between them. Bedroom 3 has one single bed and a curved desk. The main bed faces the five-door wardrobe.",
+ "BEDROOMS","Bedroom 2 has one single bed and a curved desk. Bedroom 3 has two single beds with a desk between them. The main bed faces the five-door wardrobe.",
  "CLEARANCES TO CHECK","The model leaves about 50 cm between the main bed and wardrobe. Check the door swing there and the gap between the twin beds before ordering furniture."),
  ("Proposed furniture","The long sofa moves to the teal wall facing the TV. A narrow bench takes its old spot. The loveseat and two dining chairs are set aside.",
- "BEDROOM OPTION","Setting aside one bed gives the desk in Bedroom 2 more space. A bedside table sits near the window in Bedroom 3. The fitted cupboards stay in place.",
+ "BEDROOM OPTION","Setting aside one bed gives the desk in Bedroom 3 more space. A bedside table sits near the window in Bedroom 2. The fitted cupboards stay in place.",
  "TRY THE MOVE FIRST","Check how far the curtains project. Open the balcony grille, pull out the dining chairs and walk from the entrance past the bench to the kitchen.")]
 for index,(name,notes) in enumerate(zip(['fixed','current','proposed'],details)):
  c.setFillColor(HexColor('#fffdf8'));c.rect(0,0,w,h,fill=1,stroke=0)
@@ -84,7 +84,7 @@ for index,(name,notes) in enumerate(zip(['fixed','current','proposed'],details))
  element(ET.parse('plans/'+name+'.svg').getroot());c.restoreState()
  line(249,12,249,285,hair)
  x=261;rr=404
- t(x,19,'PEARL GARDEN    /    REVISION 03',10.7,B,green)
+ t(x,19,'PEARL GARDEN    /    REVISION 04',10.7,B,green)
  t(rr,19,'0%d   /   03'%(index+1),10.7,B,green,True)
  line(x,24,rr,24,green,1.3)
  t(x,40,notes[0],30,S,dark,span=141)

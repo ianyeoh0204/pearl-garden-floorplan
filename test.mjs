@@ -31,7 +31,20 @@ measure(true);marks=[[0,0],[300,400]];paint();assert($('measureNote').textConten
 for(let i=0;i<focusAreas.length;i++){fit(i);zoom(.8);zoom(1.25)}
 assert(!inside('lamp',[-160,-507,0]));
 assert(!inside('lamp',[-325,-916,0]));
-assert(!inside('lamp',[-437,-460,0]));
+// The centre table moved with both teal beds into the left room.
+assert(inside('lamp',[-437,-460,0]));
+assert(!inside('lamp',[-322,-157,0]));
+assert(!inside('lamp',[-371,-345,0]));
+assert(!inside('lamp',[-91,-39,0]));
+for(const i of [1,2]){
+ const bedrooms=makePreset(i);
+ for(const id of ['twin','second','single','side']){
+  if(!bedrooms[id])continue;
+  const [u,y,w,v]=bbox(id,bedrooms[id]);
+  if(['single','side'].includes(id))assert(v<=-P&&y>=-M&&w<=-C&&u>=-B2,id);
+  else assert(y>=-P&&v<=0&&u>=-B3&&w<0,id)
+ }
+}
 assert(!inside('lamp',[440,0,0]));
 assert.equal(makePreset(1).second[2],-90);
 assert.equal(makePreset(1).mainBed[2],180);
@@ -40,6 +53,16 @@ assert.equal(ids.filter(k=>items[k].kind==='bed'&&makePreset(1)[k]).length,4);
 const oldSave=copy(documentData());oldSave.revision=2;
 for(const row of oldSave.layouts)delete row.second;
 assert.deepEqual(readDocument(oldSave)[1].second,makePreset(1).second);
+const v3=copy(documentData());v3.revision=3;
+for(const ix of [1,2]){
+ v3.layouts[ix].twin=[-369,-365,-90];
+ v3.layouts[ix].single=[-243,-252,-90]
+}
+v3.layouts[1].second=[-369,-557,-90];v3.layouts[2].side=[-318,-179,0];
+assert.equal(JSON.stringify(readDocument(v3)),JSON.stringify(layouts));
+v3.layouts[1].twin=null;v3.layouts[2].single[0]+=4;
+assert.equal(readDocument(v3)[1].twin,null);
+assert.equal(readDocument(v3)[2].single[0],makePreset(2).single[0]+4);
 for(const key in options){$(key).checked=!options[key];$(key).onchange({target:$(key)});assert.equal(options[key],$(key).checked)}
 $('save').onclick()
 `,ctx)
@@ -81,10 +104,14 @@ for(const [id,name,kind,w,d] of layout.furniture){
   assert(Math.abs(e[axis]+size*5)<12&&Math.abs(e[axis+3]-size*5)<12,name+' size')
  }
 }
-for(const [group,key] of Object.entries({'Media console':'tv',Closet:'wardrobe',Study:'desk3','Writing desk':'desk2','Centre table':'centreDesk','Entry storage':'entryCab','Shoe cabinet':'shoes','Main closet':'closetMain','Twin closet':'closet2',Washer:'washer',Fridge:'fridge'})){
+for(const [group,key] of Object.entries({'Media console':'tv',Closet:'closet2',Study:'desk2','Writing desk':'desk3','Centre table':'centreDesk','Entry storage':'entryCab','Shoe cabinet':'shoes','Main closet':'closetMain','Twin closet':'closet3',Washer:'washer',Fridge:'fridge'})){
  const [x,y,w,d]=structure.fixtures[key],e=extent[group]
  for(const [i,val] of [[0,x],[1,-y-d],[3,x+w],[4,-y]])assert(Math.abs(e[i]-val*10)<8,group)
 }
+assert.equal(layout.revision,pkg.revision)
+for(const key of ['Bed2','SingleDesk'])assert(pkg.cams[key].pos[1]>layout.hall.passage/100)
+for(const key of ['Bed3','TwinDesk'])assert(pkg.cams[key].pos[1]<layout.hall.passage/100)
+assert(html.includes('value="Bed2">Bedroom 2 · Single')&&html.includes('value="Bed3">Bedroom 3 · Twin'))
 assert.equal(structure.doors.length,6)
 assert.equal(structure.openings.length,8)
 assert.equal(Object.keys(pkg.cams).length,18)

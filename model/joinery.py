@@ -15,9 +15,9 @@ drape('Right curtain','X',-2.228,-.781,.002,.032,2.475,.078,9,linen,4)
 drape('Dining curtain','Y',L-.103,W-.28,W-.005,.66,2.426,.04,5,sheer)
 drape('Laundry curtain','Y',L-.145,E-.64,E-.27,1.02,2.382,.035,6,sheer)
 rod('Curtain rail',(1.563,L-.076,2.402),(W,L-.076,2.402),.012,blk)
-for xxx,a,b in [(-3.371,.879,2.823),(-B2+.07,3.49,5.476),(-B2+.087,6.592,8.965)]:
+for xxx,a,b in [(-B3+.109,.879,2.823),(-B2+.07,3.49,5.476),(-B2+.087,6.592,8.965)]:
     rod('Curtain rail',(xxx,a,2.343),(xxx,b,2.343),.012,metal)
-    for end in [a,b-.285]:drape('Linen','X',xxx,end,end+.285,1.019,2.346,.039,5,sheer if 3<a<6 else linen)
+    for end in [a,b-.285]:drape('Linen','X',xxx,end,end+.285,1.08 if a<3 else 1.019,2.346,.039,5,sheer if a<3 else linen)
 group('Decor')
 for y in [-1.475,-1.115,.98]:
     box('Switch plate',(W-.008,y,1.33),(.021,.098,.098),ceramic,.004)

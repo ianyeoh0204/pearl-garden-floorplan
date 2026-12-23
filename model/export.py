@@ -105,8 +105,9 @@ for g,col in collections.items():
     else:new.collection.children.link(col)
 
 txt=bpy.data.texts.new('START HERE')
-txt.write('''Pearl Garden · Revision 03 · Planning model
+txt.write('''Pearl Garden · Revision 04 · Planning model
 Use the Scene menu for Current, Proposed and Fixed only. The room cameras are in Cameras.
+From dining, Bedroom 2 (single) is straight ahead and Bedroom 3 (twins) is on the left.
 In the Outliner search for MOVE and select the parent of a piece. G moves it and R Z rotates it.
 The model uses metres. It shares its floor layout with the interactive plan. Heights, bedroom and
 bathroom details are estimated. The gated landing and cabinet sizes remain approximate.

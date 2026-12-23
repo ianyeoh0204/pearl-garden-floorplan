@@ -129,12 +129,13 @@ function buildBase(grid=true,model=null){
  cabinet('closetMain',-368,-N+1,241,56,5,'#dfc09e',false);
  s+=fixture('headwall',-436,-628,264,10,'#c59c76',edge,1.4,1);
  for(const [id,x] of [['drawerA',-436],['drawerB',-223]])s+=fixture(id,x,-673,51,45,'#e2c7a6',edge,1.4,2)+seg(x+5,-668,x+46,-668,edge,1.1);
- s+=fixture('desk3',-342,-66,223,55,'#b0b4b1',edge,1.4,15)+seg(-304,-55,-154,-55,'#8e9792',1);
- cabinet('wardrobe',-69,-208,57,195,4,'#c5c4be',true);
- s+=fixture('desk2',-260,-606,81,47,'#514f49',edge,1.4,3);
- cabinet('closet2',-178,-606,56,170,4,'#e4dcc9',true);
- s+=box(-175,-602,51,36,'#c7bba8',edge,1)+seg(-175,-602,-124,-566,edge,1.3);
- s+=fixture('centreDesk',-472,-502,51,83,'#53504b',edge,1.4,3)+seg(-428,-496,-428,-425,'#d3c9ba',1.5);
+ // Bedroom 2 is straight ahead. Bedroom 3 opens on the left.
+ s+=fixture('desk2',-468,-372,223,55,'#b0b4b1',edge,1.4,15)+seg(-430,-361,-280,-361,'#8e9792',1);
+ cabinet('closet2',-179,-606,56,170,4,'#c5c4be',true);
+ s+=fixture('desk3',-143,-60,73,47,'#514f49',edge,1.4,3);
+ cabinet('closet3',-69,-208,57,195,4,'#e4dcc9',true);
+ s+=box(-66,-60,51,43,'#c7bba8',edge,1)+seg(-66,-17,-15,-60,edge,1.3);
+ s+=fixture('centreDesk',-346,-199,51,83,'#53504b',edge,1.4,3)+seg(-302,-193,-302,-122,'#d3c9ba',1.5);
  for(const [x,y,ang] of [[-19,-816,90],[-290,-P-9,0],[-255,-19,0]])s+=group(x,y,ang,box(-39,-8,78,16,paper,rim,1,2)+txt(0,3,'AC',10,ink));
  // Kitchen, washer, double-bowl sink, hob, counter return and fridge
  s+=fixture('run',E-63,-L+87,62,L-KE-93,'#9facac','#748486',1.4)+fixture('return',W+83,-KE-64,E-W-146,58,'#9facac','#748486',1.4);
@@ -198,8 +199,8 @@ function names(interactive=false){
     box(-w/2,-size*.82,w,size*1.64,paper,'#d2ded9',1,7)+txt(0,size*.34,label,size,ink,700)+'</g>',
     'data-room-focus="'+id+'" role="button" tabindex="0" aria-label="Zoom to '+label+'"');
  };
- return name(5,-125,-810,'Main bedroom',19,159,0,1.21)+name(6,-310,-459,'Bedroom 2',19,129)+
- name(7,-208,-142,'Bedroom 3',19,130)+name(8,80,-750,'En suite',17,95,0,1.48)+name(8,77,-534,'Shared bath',15,109,0,1.34)+
+ return name(5,-125,-810,'Main bedroom',19,159,0,1.21)+name(6,-325,-422,'Bedroom 2',19,129)+
+ name(7,-189,-157,'Bedroom 3',19,130)+name(8,80,-750,'En suite',17,95,0,1.48)+name(8,77,-534,'Shared bath',15,109,0,1.34)+
  name(4,440,116,'Entrance',19,108)+name(2,412,-283,'Kitchen',19,95)+name(2,79,-340,'Dining',18,83,0,1.37)+
  name(1,111,169,'Living',21,88)+name(1,-B-A/2,165,'Balcony',18,96,-90)+txt(-44,-466,'Hall',15,'#476a60')
 }
@@ -224,6 +225,6 @@ function svg(v){
  const body=render({...v,selected:''});
  return '<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1390" viewBox="'+bounds.join(' ')+'"><title>Pearl Garden · '+titles[v.preset]+' · Estimated dimensions</title>'+
  box(...bounds,paper)+body+
- group(223,-809,0,txt(168,0,'PEARL GARDEN',27,ink)+txt(168,38,titles[v.preset],24,teal)+seg(23,64,314,64,rule,1.8)+txt(168,108,'Revision 03   /   Estimates',18,accent)+txt(168,147,'Pale walls are provisional',17,light,500)+txt(168,180,v.route?'Arrows show the route':'Verify before ordering',17,light,500))+
+ group(223,-809,0,txt(168,0,'PEARL GARDEN',27,ink)+txt(168,38,titles[v.preset],24,teal)+seg(23,64,314,64,rule,1.8)+txt(168,108,'Revision 04   /   Estimates',18,accent)+txt(168,147,'Pale walls are provisional',17,light,500)+txt(168,180,v.route?'Arrows show the route':'Verify before ordering',17,light,500))+
  group(-468,374,0,seg(0,0,100,0,ink,4)+seg(0,-7,0,7,ink,2)+seg(100,-7,100,7,ink,2)+txt(50,-16,'1 m',17,ink))+'</svg>'
 }

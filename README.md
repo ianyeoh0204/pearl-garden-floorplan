@@ -1,6 +1,6 @@
 # Pearl Garden in 2D and 3D
 
-**Revision 03** · Non-corner apartment · Three bedrooms · Two bathrooms
+**Revision 04** · Non-corner apartment · Three bedrooms · Two bathrooms
 
 **[Open the planner](https://ianyeoh0204.github.io/pearl-garden-floorplan/)**  ·  [Start in 3D](https://ianyeoh0204.github.io/pearl-garden-floorplan/#3d)  ·  [Printable drawings](https://ianyeoh0204.github.io/pearl-garden-floorplan/plans/floor-plans.pdf)
 
@@ -29,7 +29,7 @@ The published model uses original geometry and illustrated artwork and scenery. 
 
 In 2D, choose a room to zoom in, then drag a piece or select it in the furniture list. The arrow keys move the selected piece by 5 cm and R rotates it. **Measure** shows the estimated distance between two points on the plan. Use **Undo** to reverse a move or **Reset** to restore the active preset.
 
-Edits live in the browser until the page closes. **Save layout** downloads all three arrangements as JSON. Use **Open** to restore a revision 03 save. Revision 02 files can be imported if the pieces still fit. Check any bed positions that were reset to fit the new cabinets. **Export SVG** produces the full drawing of the active arrangement with the selected layers. The ruler is a temporary overlay.
+Edits live in the browser until the page closes. **Save layout** downloads all three arrangements as JSON. Use **Open** to restore a revision 04 save. You can also import revision 02 or 03 files if the pieces still fit. Check the bedroom furniture after importing. The planner moves the original bedroom groups to their corrected positions and restores a starting position when a moved bed no longer fits. **Export SVG** produces the full drawing of the active arrangement with the selected layers. The ruler is a temporary overlay.
 
 ## What the drawing represents
 
@@ -52,12 +52,12 @@ Dark walls follow the photographed rooms. Paler walls are estimated. The gated e
 
 | From the dining area | Fitted details and current furniture |
 | --- | --- |
-| Straight ahead, Bedroom 2 | Two teal headboards at the window, a table between the beds and an ivory wardrobe with a writing surface. |
-| Left, Bedroom 3 | A single bed with a blue headboard, a rounded desk and a grey wardrobe. |
+| Straight ahead, Bedroom 2 | A single bed with a blue headboard, a curved desk and a grey wardrobe. |
+| Left, Bedroom 3 | Two teal headboards at the window, a table between the beds and an ivory wardrobe with a writing surface. |
 | Right, shared bathroom | A shower heater, a high exhaust fan and a dark vanity opposite the toilet. |
 | End of the passage, main bedroom | A fitted maple surround and bedside drawers face a five-door wardrobe. The en suite has a tub, storage heater and pedestal basin. |
 
-The route to the rooms, the twin room, the en suite bathtub and the side of the entrance cabinets have been confirmed. The wardrobe and desk in Bedroom 2 may be on the other side of its doorway. The positions of the fixtures, window sizes and door swings still need checking. The rooftop reference was a different apartment. No roof terrace is assumed.
+The bedroom route follows the passage from dining. The bathtub is in the en suite and the entrance cabinets are on the kitchen side. The positions of the fixtures, window sizes and door swings still need checking. The rooftop reference was a different apartment. No roof terrace is assumed.
 
 The first clearance worth checking is the space at the foot of the main bed. The starting layout allows roughly 50 cm in front of the wardrobe. Check door travel with the bed in place. Use this model for comparing arrangements and verify dimensions before buying furniture or planning construction.
 
@@ -67,7 +67,7 @@ The first clearance worth checking is the space at the foot of the main bed. The
 | --- | --- |
 | ![Corner storage and grille](assets/current-13.webp) | ![Fitted headboard and wardrobe](assets/current-06.webp) |
 | **Bedroom 2** | **Bedroom 3** |
-| ![Twin beds by the window](assets/current-07.webp) | ![One bed and a curved desk](assets/current-08.webp) |
+| ![One bed and a curved desk](assets/current-07.webp) | ![Twin beds by the window](assets/current-08.webp) |
 | **En suite** | **Shared bathroom** |
 | ![Tub with storage heater](assets/current-10.webp) | ![Vanity opposite WC](assets/current-09.webp) |
 

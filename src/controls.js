@@ -52,9 +52,9 @@ function panel(){
  document.querySelectorAll('[data-index]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.textContent=['Fixed only','Current','Proposed'][i]+(dirty(i)?' *':'')});
  $('headline').textContent=dirty(index)?'Your arrangement':titles[index];
  $('intro').textContent=dirty(index)?'Your edits are kept in this view. Save the layout before closing the page.':[
- 'From dining, the single room is on the left. The twin room is straight ahead. Turn right for the shared bathroom and main bedroom.',
- 'The entrance cabinets are on your right as you walk in. Bedroom 2 has two single beds. Bedroom 3 has one bed and a curved desk. The bath is in the en suite.',
- 'The long sofa faces the TV. A bench takes its old spot. One bed in Bedroom 2 is set aside to make more room beside the desk.'][index];
+ 'From dining, Bedroom 3 with the twin beds is on the left. Bedroom 2 with the single bed is straight ahead. Turn right for the shared bathroom and main bedroom.',
+ 'The entrance cabinets are on your right as you walk in. Bedroom 2 has one bed and a curved desk. Bedroom 3 has two single beds. The bath is in the en suite.',
+ 'The long sofa faces the TV. A bench takes its old spot. One bed in Bedroom 3 is set aside to make more room beside the desk.'][index];
  $('piece').innerHTML='<option value="">Select a piece…</option>'+ids.map(id=>'<option value="'+id+'">'+items[id].name+(loc()[id]?'':' · set aside')+'</option>').join('');
  $('piece').value=current;
  const item=items[current],p=loc()[current];
@@ -185,13 +185,23 @@ function download(name,type,payload){
 }
 function documentData(){return {project:'pearl-garden-plan',revision:home.revision,index,layouts}}
 function readDocument(j){
- if(!j||j.project!=='pearl-garden-plan'||![2,home.revision].includes(j.revision)||![0,1,2].includes(j.index)||!Array.isArray(j.layouts)||j.layouts.length!==3)throw Error('version');
+ if(!j||j.project!=='pearl-garden-plan'||![2,3,home.revision].includes(j.revision)||![0,1,2].includes(j.index)||!Array.isArray(j.layouts)||j.layouts.length!==3)throw Error('version');
  return j.layouts.map((row,i)=>Object.fromEntries(ids.map(k=>{
-  const p=row[k];
+  let p=row[k];
   if(j.revision===2){
    if(k==='second')return [k,makePreset(i)[k]];
    // Keep old edits where possible. Reset incompatible bed footprints to the new arrangement.
    if(['twin','mainBed','single','side'].includes(k)&&(!p||Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&!inside(k,p)))return [k,makePreset(i)[k]];
+  }
+  // In revision 03 the single and twin furnishings occupied opposite rooms.
+  // Preserve offsets for edited beds and tables, and leave set-aside pieces alone.
+  if(j.revision===3&&Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)){
+   const twinRoom=k==='twin'||k==='second';
+   const wasInWing=twinRoom?p[0]<-C&&p[1]<-P&&p[1]>-M:p[0]<0&&p[1]>-P&&p[1]<0;
+   if(wasInWing&&(twinRoom||k==='single'||k==='side')){
+    const q=[p[0]+(twinRoom?125:-126),p[1]+(twinRoom?304:k==='side'?-292:-298),p[2]];
+    p=inside(k,q)?q:(items[k].a||items[k].b).slice();
+   }
   }
   if(p!==null&&(!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)||p[2]%90||Math.abs(p[2])>360||!inside(k,p)))throw Error('invalid furniture position');
   return [k,p]
@@ -202,8 +212,8 @@ $('export').onclick=()=>{const content=svg(active());download('pearl-garden-'+['
 $('open').onclick=()=>$('upload').click();
 $('upload').onchange=async()=>{
  const file=$('upload').files[0];if(!file)return;
- try{if(file.size>120000)throw Error('size');const j=JSON.parse(await file.text());const loaded=readDocument(j);remember();layouts=loaded;index=j.index;current='';options.route=index===0;fit();measure(false);refresh();info(j.revision===2?'Earlier layout restored. Check the beds against the updated built-ins.':'Arrangements restored.')}
- catch{info('Choose a valid Pearl Garden layout saved by revision 02 or 03.')}
+ try{if(file.size>120000)throw Error('size');const j=JSON.parse(await file.text());const loaded=readDocument(j);remember();layouts=loaded;index=j.index;current='';options.route=index===0;fit();measure(false);refresh();info(j.revision!==home.revision?'Earlier layout restored. Check the beds against the updated built-ins.':'Arrangements restored.')}
+ catch{info('Choose a valid Pearl Garden layout saved by revision 02, 03 or 04.')}
  finally{$('upload').value=''}
 };
 fit();refresh();

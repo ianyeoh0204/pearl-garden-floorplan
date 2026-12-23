@@ -9,7 +9,7 @@
 <meta property="og:description" content="See the floor plan in 2D and 3D. Step inside each room and compare the current and proposed furniture.">
 <meta name="theme-color" content="#fffdf8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23183c38'/%3E%3Cpath stroke='white' stroke-width='2' fill='none' d='M9 32V17A11 11 0 0 1 31 17V32ZM15 32V17A5 5 0 0 1 25 17V22M9 22H31'/%3E%3C/svg%3E">
-<meta property="og:image" content="https://ianyeoh0204.github.io/pearl-garden-floorplan/assets/proposed-plan.webp">
+<meta property="og:image" content="https://ianyeoh0204.github.io/pearl-garden-floorplan/assets/proposed-plan.webp?v=4">
 <meta property="og:image:alt" content="Illustrated cutaway of the proposed apartment layout">
 <style>
 :root{--paper:#fffdf8;--ink:#183c38;--green:#11655b;--faint:#e5ede8;--muted:#4d6863;--rule:#d5ded7;--rust:#9f4b24}
@@ -37,7 +37,7 @@ aside{display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 117px
 <main class="workspace">
 <section aria-label="Interactive floor plan">
  <div class="row ribbon"><div class="tabs" aria-label="Layout"><button data-index="0">Fixed only</button><button data-index="1">Current</button><button data-index="2">Proposed</button></div>
- <div class="tools" id="tools2"><select id="focus" aria-label="Plan view"><option value="0">Full plan</option><option value="1">Living &amp; entry</option><option value="2">Dining &amp; kitchen</option><option value="3">Bedroom wing</option><option value="4">Entrance</option><option value="5">Main bedroom</option><option value="6">Bedroom 2 · Twin</option><option value="7">Bedroom 3 · Single</option><option value="8">Both bathrooms</option></select><button id="measure" aria-pressed="false">Measure</button></div>
+ <div class="tools" id="tools2"><select id="focus" aria-label="Plan view"><option value="0">Full plan</option><option value="1">Living &amp; entry</option><option value="2">Dining &amp; kitchen</option><option value="3">Bedroom wing</option><option value="4">Entrance</option><option value="5">Main bedroom</option><option value="6">Bedroom 2 · Single</option><option value="7">Bedroom 3 · Twin</option><option value="8">Both bathrooms</option></select><button id="measure" aria-pressed="false">Measure</button></div>
  <div class="tools" id="tools3" hidden>
   <select id="cameraList" aria-label="3D camera">
    <option value="Overview">3D overview</option>
@@ -48,15 +48,15 @@ aside{display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 117px
    </optgroup>
    <optgroup label="Bedrooms and bathrooms">
     <option value="MainBed">Main bedroom</option><option value="Headboard">Fitted headboard</option><option value="Ensuite">En suite · Bath</option>
-    <option value="Bed2">Bedroom 2 · Twin</option><option value="TwinDesk">Twin room storage</option>
-    <option value="Bed3">Bedroom 3 · Single</option><option value="SingleDesk">Single room storage</option>
+    <option value="Bed2">Bedroom 2 · Single</option><option value="SingleDesk">Single room storage</option>
+    <option value="Bed3">Bedroom 3 · Twin</option><option value="TwinDesk">Twin room storage</option>
     <option value="Shared">Shared bathroom</option><option value="Shower">Shared shower</option>
    </optgroup>
   </select>
   <select id="renderList" aria-label="Rendered angle" hidden>
    <option value="plan">Cutaway</option><option value="01">From entrance</option><option value="02">Dining area</option><option value="04">Kitchen</option>
    <option value="13">Gated entrance</option><option value="06">Main bedroom</option><option value="15">Fitted headboard</option>
-   <option value="10">En suite · Bath</option><option value="07">Bedroom 2 · Twin</option><option value="08">Bedroom 3 · Single</option>
+   <option value="10">En suite · Bath</option><option value="07">Bedroom 2 · Single</option><option value="08">Bedroom 3 · Twin</option>
    <option value="09">Shared bathroom</option><option value="18">Shared shower</option>
   </select>
   <button id="renders" aria-pressed="false">Renders</button>
@@ -93,7 +93,7 @@ aside{display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 117px
  <div class="switches" id="switch2"><label><input type="checkbox" id="dims" checked>Dimensions</label><label><input type="checkbox" id="grid" checked>Tiles</label><label><input type="checkbox" id="labels" checked>Labels</label><label><input type="checkbox" id="route">Bedroom route</label></div>
 </section>
 <aside>
-<div class="card"><span id="kicker" class="cap">Plan 03 &nbsp; / &nbsp; Non-corner</span><h2 id="headline">Current furniture</h2><p id="intro"></p>
+<div class="card"><span id="kicker" class="cap">Plan 04 &nbsp; / &nbsp; Non-corner</span><h2 id="headline">Current furniture</h2><p id="intro"></p>
 <div class="legend" id="legend"><span><i style="background:#203d3b"></i>Photo-based</span><span><i style="background:#728987"></i>Inferred walls</span></div></div>
 <div class="card" id="furniture">
 <div class="row"><label for="piece" class="cap">Furniture</label><div class="horizontal"><button id="undo">Undo</button><button id="reset">Reset</button></div></div>
@@ -103,7 +103,7 @@ aside{display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 117px
 <div id="warning" role="alert"></div><div id="message" role="status"></div>
 </div>
 <div class="card"><div class="cap">Photo estimates &nbsp; / &nbsp; metres</div><div id="metrics" class="metrics"></div><p id="reference"></p>
-<details><summary>What still needs checking</summary><p>The bedroom route, location of the twin beds, en suite bathtub and side of the entrance storage are confirmed. The wardrobe and desk in Bedroom 2 may be on the other side of the doorway. The gate opening, cabinet lengths, room boundaries, windows and door swings are estimated from the photos. Artwork and scenery are illustrative.</p><p>It is unclear whether the reported 1,055 sq ft includes the entrance and balcony. The plan uses the tile grid for scale. Check actual clearances before buying furniture or ordering cabinetry.</p></details>
+<details><summary>What still needs checking</summary><p>From dining, Bedroom 2 is straight ahead and Bedroom 3 is on the left. The en suite has the bathtub. The entrance storage sits on the kitchen side. The gate opening, cabinet lengths, room boundaries, windows and door swings are estimated from the photos. Artwork and scenery are illustrative.</p><p>It is unclear whether the reported 1,055 sq ft includes the entrance and balcony. The plan uses the tile grid for scale. Check actual clearances before buying furniture or ordering cabinetry.</p></details>
 <a class="sheet" href="plans/floor-plans.pdf" target="_blank" rel="noopener">Printable floor plans (PDF) ↗</a>
 </div>
 </aside>
