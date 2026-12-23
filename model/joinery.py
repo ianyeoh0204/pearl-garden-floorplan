@@ -15,9 +15,9 @@ drape('Right curtain','X',-2.228,-.781,.002,.032,2.475,.078,9,linen,4)
 drape('Dining curtain','Y',L-.103,W-.28,W-.005,.66,2.426,.04,5,sheer)
 drape('Laundry curtain','Y',L-.145,E-.64,E-.27,1.02,2.382,.035,6,sheer)
 rod('Curtain rail',(1.563,L-.076,2.402),(W,L-.076,2.402),.012,blk)
-for xxx,a,b in [(-3.371,.879,2.823),(-4.47,3.385,5.527),(-4.459,6.525,9.187)]:
+for xxx,a,b in [(-3.371,.879,2.823),(-B2+.07,3.49,5.476),(-B2+.087,6.592,8.965)]:
     rod('Curtain rail',(xxx,a,2.343),(xxx,b,2.343),.012,metal)
-    for end in [a,b-.285]:drape('Linen','X',xxx,end,end+.285,.056,2.346,.054,5,sheer if a<6 else linen)
+    for end in [a,b-.285]:drape('Linen','X',xxx,end,end+.285,1.019,2.346,.039,5,sheer if 3<a<6 else linen)
 group('Decor')
 for y in [-1.475,-1.115,.98]:
     box('Switch plate',(W-.008,y,1.33),(.021,.098,.098),ceramic,.004)
@@ -40,8 +40,19 @@ def ac(x,y,side):
 
 ac(-.5,-T+.086,1)
 ac(.44+home['acWidth']/200,L-.086,-1)
-ac(-1.179,N-.091,-1)
-ac(-2.043,.189,1)
+ac(-2.90,P+.09,1)
+ac(-2.55,.189,1)
+group('Main air')
+ac(0,0,1)
+for ob in objects['Main air']:
+    ob.data.transform(Matrix.Translation((-.19,8.16,0)) @ Matrix.Rotation(R,4,'Z') @ ob.matrix_basis)
+    ob.matrix_basis=Matrix.Identity(4)
+group('Decor')
+box('Intercom',(-1.921,-T+.039,1.48),(.092,.075,.239),ceramic,.019)
+puff('Handset',(-1.921,-T+.097,1.48),(.058,.051,.235),kedge)
+wire('Intercom cord',[(-1.922+.026*cos(t),-T+.076,1.386-.207*sin(t)) for t in np.linspace(0,pi,21)],.004,kedge)
+box('Television',(-.51,-T+.072,1.121),(1.253,.074,.729),blk,.012)
+box('Screen',(-.51,-T+.113,1.121),(1.214,.012,.687),kblack,.004)
 group('Media console')
 # console is treated as fixed until its fixings are confirmed
 span('Media unit',-1.644,.636,-3.217,-2.77,.055,.497,walnut,.01)
@@ -124,9 +135,9 @@ for i in range(3):
         span('Laminate',x+.012,x+.428,1.033,1.056,1.49,2.296,kfront,.005)
         handle(x+.214,1.058,1.554,v=True)
     else:
-        for xx in [x+.027,x+.411]:box('Display stile',(xx,.884,1.711),(.05,.347,1.194),kedge,.004)
-        for z in [1.128,1.526,1.923,2.29]:box('Shelf',(x+.218,.888,z),(.438,.354,.049),kfront,.004)
-        box('Glass',(x+.22,1.063,1.71),(.413,.01,1.13),glass)
+        for xx in [x+.027,x+.411]:box('Display stile',(xx,.884,1.596),(.05,.347,1.45),kedge,.004)
+        for z in [.901,1.259,1.61,1.963,2.29]:box('Shelf',(x+.218,.888,z),(.438,.354,.049),kfront,.004)
+        box('Glass',(x+.22,1.063,1.596),(.413,.01,1.375),glass)
         for xx in [x+.104,x+.235,x+.328]:cyl('Cup',(xx,.933,2.004),.037,.106,ceramic,16)
         handle(x+.21,1.078,1.168,v=True)
 # Refrigerator and washer remain at their existing service points
@@ -165,89 +176,3 @@ rr('Washer glass',(5.223,3.95,.96),.419,.49,.016,.068,kblack)
 for y in np.linspace(3.82,4.121,5):cyl('Cycle button',(4.968,y,.961),.014,.007,chrome,10)
 fit_group('Washer','washer')
 oat=mat('Ivory wardrobe','ddd6c1',.39,0,.1,scale=8)
-def wardrobe(x,y0,width,amt,sz,m,edge,cut=False):
-    # front at x, opens to west
-    span('Wardrobe case',x+.04,x+.55,y0,y0+width,.04,2.514,edge,.003)
-    for i in range(amt):
-        a=y0+width/amt*i;b=a+width/amt
-        for z0,z1 in [(.083,1.838),(1.844,2.491)]:
-            if cut and i==0 and z0<.1:
-                for zz in [.806,1.132,1.473,1.824]:box('Niche shelf',(x-.08,(a+b)/2,zz),(.273,b-a,.024),oat,.005)
-                continue
-            span('Wardrobe leaf',x,x+.039,a+.004,b-.004,z0,z1,m,.004)
-            handle(x-.003,a+.049 if i%2 else b-.049,1.02 if z0<.15 else z0+.094,False,.141)
-    for z in [.049,2.513]:box('Scribe trim',(x+.265,y0+width/2,z),(.567,width+.024,.041),m,.004)
-
-group('Closet')
-wardrobe(-.685,.166,1.979,4,0,oat,kedge,True)
-fit_group('Closet','wardrobe')
-group('Writing desk')
-span('Built-in writing surface',-1.761,-.675,.132,.624,.726,.769,kblack,.009)
-span('Drawers',-1.747,-.687,.142,.614,.615,.724,oat,.005)
-span('Desk cheek',-1.754,-1.72,.144,.613,0,.728,oat,.005)
-for x in [-1.45,-.94]:handle(x,.62,.689,True,.129,True)
-fit_group('Writing desk','desk3')
-group('Study')
-# Rounded desk visible opposite dining room in the original photo.
-rr('Writing desk',(-2.812,3.614,.751),1.23,.554,.042,.18,kfront,10,.006)
-for z in [.095,.329,.551]:rr('Shelf',(-2.425,3.612,z),.416,.508,.032,.164,kfront,9,.005)
-for xx in [-3.36,-2.618]:box('Desk cheek',(xx,3.58,.392),(.037,.507,.723),oat,.004)
-box('Monitor',(-2.89,3.525,1.063),(.478,.055,.301),graph,.007)
-box('Monitor arm',(-2.89,3.52,.842),(.068,.048,.18),metal,.004)
-box('Monitor foot',(-2.89,3.573,.788),(.218,.205,.019),metal,.003)
-fit_group('Study','desk2')
-group('Bathrooms')
-basin=mat('Bone china','f4efe2',.212,.024)
-enamel=mat('Glazed bath','fffdf5',.191,.055)
-mirror=mat('Silvered glass','ababaa',.093,.89)
-def bath(y0,y1,main=False):
-    for y,sg in [(y0,1),(y1,-1)]:
-        box('Tile joint',(.814,y+sg*.003,1.268),(1.627,.004,2.536),grout)
-        for zi in range(9):
-            for xi in range(7):
-                box('Wet area ceramic',((xi+.5)*1.63/7,y+sg*.009,.143+zi*.285),(1.63/7-.002,.012,.283),splash,.0009)
-    for zz in np.arange(.14,1.405,.277):
-        for y in np.arange(y0,y1-.01,.213):
-            span('Wall tile',1.616,1.63,y+.001,min(y+.212,y1),zz-.139,zz+.136,splash,.001)
-    # WC against side wall
-    sg=1 if main else -1
-    y=y0+.038 if main else y1-.038
-    x=1.24
-    yy=y+sg*.492
-    box('Cistern',(x,y+.12*sg,.643),(.402,.184,.493),basin,.044)
-    box('Cistern cover',(x,y+.12*sg,.888),(.413,.21,.052),basin,.024)
-    cyl('Flush button',(x,y+.12*sg,.916),.031,.006,chrome,24)
-    puff('Trap',(x,y+sg*.362,.177),(.284,.422,.376),basin,.625,.537)
-    puff('WC pan',(x,yy,.313),(.412,.521,.21),basin,.836,.652)
-    puff('Lid',(x,yy,.44),(.413,.527,.047),basin,.814,.48)
-    wire('Hose',[(1.53,y+.086*sg,.62),(1.523,y+.093*sg,.325),(1.495,y+.173*sg,.248),(1.488,y+.295*sg,.313),(1.489,y+.116*sg,.738)],.012,metal)
-    # Basin and mirror
-    x=.39 if main else .55
-    ys=y0+.30
-    if not main:
-        box('Wall shelf',(.825,y0+.269,.772),(1.538,.494,.064),wet,.009)
-        for i in range(6):box('Joint',(.213+.23*i,y0+.269,.805),(.002,.481,.0016),grout)
-    else:
-        cyl('Pedestal',(x,ys,.405),.104,.813,basin,32)
-        puff('Pedestal rim',(x,ys,.759),(.621,.465,.19),basin,.47,.72)
-    puff('Sink',(x,ys,.821),(.551,.377,.066),enamel,.72,.47)
-    puff('Bowl',(x,ys+.003,.841),(.463,.282,.045),basin,.85,.53)
-    cyl('Basin drain',(x,ys,.865),.022,.005,metal)
-    wire('Basin tap',[(x,ys-.187,.839),(x,ys-.187,.953),(x,ys-.179,.984),(x,ys-.111,.983),(x,ys-.079,.967),(x,ys-.078,.952)],.015,chrome,16)
-    box('Mirror frame',(x,y0+.049,1.478),(.652,.035,.811),metal,.015)
-    box('Silvered mirror',(x,y0+.069,1.478),(.624,.007,.783),mirror,.003)
-    box('Mirror light',(x,y0+.065,2.008),(.683,.067,.049),led,.012)
-    box('Waste',(1.354,y0+.665,.002),(.112,.109,.004),metal,.001)
-    cyl('Drain',(1.354,y0+.665,.007),.039,.007,graph)
-    if main:
-        box('Bath panel',(.815,y1-.37,.241),(1.51,.59,.482),wet,.012)
-        box('Bath rim',(.815,y1-.37,.493),(1.53,.62,.063),enamel,.029)
-        puff('Bath well',(.82,y1-.37,.518),(1.37,.5,.028),wet,.39,.68)
-        for dx in [-.104,.104]:rod('Bath tap',(1.289+dx,y1-.022,.696),(1.289+dx,y1-.112,.696),.033,chrome)
-    else:
-        rod('Riser',(1.576,4.936,.99),(1.576,4.936,2.076),.011,chrome)
-        wire('Shower neck',[(1.575,4.936,2.031),(1.552,4.936,2.098),(1.338,4.936,2.098),(1.321,4.936,2.042)],.013,chrome)
-        cyl('Shower rose',(1.321,4.936,2.018),.087,.037,chrome,32,b=.006)
-        rod('Mixer',(1.591,4.936,.997),(1.487,4.936,.997),.046,chrome)
-bath(L+.1,M-.05)
-bath(M+.05,EN,True)

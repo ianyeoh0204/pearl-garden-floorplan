@@ -68,7 +68,12 @@ for x,y in [(4.17,2.44),(-1.75,1.57),(-.66,3.83)]:
 group('Ceiling')
 for i,(th,dz,ht) in enumerate([(.019,.11,.116),(.027,.095,.071),(.034,.071,.046),(.047,.045,.041),(.064,.031,.027),(.084,.018,.019),(.115,.008,.012)]):
     span('Mitred return',-.002,th,-th,.002,H-dz,H-dz+ht,white,.003)
-for x,y in [(-2.8,4.6),(-2.48,7.81),(-.55,5.46),(.8,5.28),(.82,7.46)]:can(x,y)
+for x,y in [(-.55,5.46),(.8,5.28),(.82,7.46)]:can(x,y)
+for x,y in [(-3.96,4.58),(-3.74,7.758),(-2.864,1.617)]:
+    box('Flush square light',(x,y,H-.03),(.23,.23,.059),led,.01)
+for x0,x1,y0,y1 in [(-B2,-C-.05,P,M-.05),(-B3,-.1,.1,P-.1),(-B2,-.1,M+.05,N)]:
+    for a,b,c,d,u,v in [(x0,y0,x1,y0,0,1),(x0,y1,x1,y1,0,-1),(x0,y0,x0,y1,1,0),(x1,y0,x1,y1,-1,0)]:
+        crown(a,b,c,d,u,v)
 group('Ceiling')
 for cx,cy in [(-1.964,1.58),(-3.057,4.695),(-2.18,7.861)]:
     cyl('Fan stem',(cx,cy,2.43),.021,.244,white)
@@ -86,6 +91,7 @@ light('Dining daylight',(2.27,4.37,1.828),88,1.16,'fff6e9',(1.65,.5,1.11),1.04)
 light('Kitchen window',(4.43,4.366,1.827),154,1.69,'f3f7ff',(4.42,1.8,1),1)
 for i,(x1,y1,en,sz) in enumerate([(-.36,-1.49,43,2),(2,-.943,39,1.123),(1.43,1.183,33,1.154),(4.27,2.38,50,1.15),(-1.27,1.548,39,1.12),(-1,3.845,13,.768)]):
     light('Ceiling wash',(x1,y1,H-.1),en,sz,'fff3e3' if x1<3 else 'fffbf4')
+cx,cy=1.55,2.58
 for j in [-1,1]:light('Amber light',(cx,cy+j*.351,2.217),8.6,.133,'ffd28a',typ='POINT')
 light('Picture light',(.492,1.656,2.395),9,1.249,'ffebcd',(0,1.67,1.384),.23)
 def camera(n,p,tar=None,f=22,angles=None,shift=0):
@@ -103,13 +109,19 @@ cams['Dining']=camera('02    Dining',(.433,-2.46,1.421),None,17.6,(46,-4,0))
 cams['Reverse']=camera('03    From dining',(2.742,4.206,1.48),None,16.7,(-134,-4,0))
 cams['Kitchen']=camera('04    Kitchen',(3.45,4.169,1.518),None,15.15,(145,-8,0))
 cams['Teal']=camera('05    Lounge',(2.735,-2.72,1.365),None,21.0,(-66,-2,0))
-cams['MainBed']=camera('06    Main bedroom   (estimate)',(-.45,6.438,1.44),(-2.94,7.924,1.09),17.8)
-cams['Bed2']=camera('07    Desk bedroom   (estimate)',(-1.48,3.79,1.41),(-3.591,4.785,1.052),15.6)
-cams['Bed3']=camera('08    Bedroom by lounge   (estimate)',(-3.21,2.832,1.354),(-.76,1.517,1.139),15.8)
-cams['Shared']=camera('09    Common bathroom   (estimate)',(-.134,5.578,1.406),(1.131,5.126,1.13),13.6)
-cams['Ensuite']=camera('10    En suite   (estimate)',(-.118,7.486,1.467),(1.097,7.118,1.089),13.4)
+cams['MainBed']=camera('06    Main bedroom',(-.713,7.145,1.509),(-3.447,7.70,1.183),15.7)
+cams['Bed2']=camera('07    Twin bedroom',(-1.688,4.196,1.414),(-3.965,4.645,1.073),15.6)
+cams['Bed3']=camera('08    Single bedroom',(-.806,2.289,1.443),(-2.955,1.454,1.063),15.6)
+cams['Shared']=camera('09    Common bathroom',(.037,5.42,1.454),(1.202,5.478,1.146),11.5)
+cams['Ensuite']=camera('10    En suite',(.038,7.384,1.463),(1.222,7.523,1.12),11.6)
 cams['Balcony']=camera('11    Balcony',(-2.94,-.33,1.46),(-1.76,-2.42,1.24),16)
 cams['Passage']=camera('12    Passage   (estimate)',(1.194,3.982,1.423),(-1.183,3.92,1.12),15.)
+cams['Landing']=camera('13    Gated entrance',(5.161,-2.949,1.49),(3.635,-.712,1.26),15.7)
+cams['Door']=camera('14    Front door',(4.092,-2.637,1.47),(1.26,-2.392,1.329),17.4)
+cams['Headboard']=camera('15    Bed surround',(-1.075,8.589,1.48),(-3.107,6.550,1.193),16.7)
+cams['TwinDesk']=camera('16    Twin bedroom storage',(-4.039,4.512,1.45),(-1.542,4.922,1.199),16.7)
+cams['SingleDesk']=camera('17    Single bedroom storage',(-3.071,1.459,1.466),(-.789,1.051,1.163),17.1)
+cams['Shower']=camera('18    Shared shower',(1.38,5.604,1.481),(.60,4.695,1.243),12.1)
 sc.camera=cams['Main']
 world=bpy.data.worlds.new('Window light');world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.68,.8,1,1);world.node_tree.nodes['Background'].inputs[1].default_value=.51;sc.world=world
 sc.render.engine='CYCLES'

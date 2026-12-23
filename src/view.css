@@ -78,3 +78,13 @@ body.full #drawing{min-height:0}
 
 @media(max-width:550px){#drawing.overview{padding-top:13px}}
 @media(max-height:520px) and (orientation:landscape){body:not(.full) .canvas{height:77dvh;min-height:318px}#drawing{min-height:0}body:not(.full) aside{max-height:none}}
+
+#drawing [data-room-focus]{cursor:zoom-in;pointer-events:all}
+#drawing [data-room-focus]:is(:hover,:focus-visible) rect{fill:#e0f1e9;stroke:#197566}
+#drawing.overview .zoomName{transform:scale(var(--label-scale))}
+#drawing.overview [data-room-focus] text[font-size="19"]{font-size:19px}
+#drawing.overview [data-room-focus] text[font-size="18"]{font-size:18px}
+#drawing.overview [data-room-focus] text[font-size="15"]{font-size:15px}
+#drawing.overview text[fill="#a34e27"][font-size="19"]{font-size:24px}
+.sheet{display:inline-block;color:var(--green);font-size:13px;font-weight:600;margin-top:12px;text-underline-offset:3px}
+.sheet:hover{color:var(--ink)}

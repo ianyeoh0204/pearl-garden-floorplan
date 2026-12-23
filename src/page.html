@@ -37,22 +37,27 @@ aside{display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 117px
 <main class="workspace">
 <section aria-label="Interactive floor plan">
  <div class="row ribbon"><div class="tabs" aria-label="Layout"><button data-index="0">Fixed only</button><button data-index="1">Current</button><button data-index="2">Proposed</button></div>
- <div class="tools" id="tools2"><select id="focus" aria-label="Plan view"><option value="0">Full plan</option><option value="1">Living &amp; entry</option><option value="2">Dining &amp; kitchen</option><option value="3">Bedrooms</option></select><button id="measure" aria-pressed="false">Measure</button></div>
+ <div class="tools" id="tools2"><select id="focus" aria-label="Plan view"><option value="0">Full plan</option><option value="1">Living &amp; entry</option><option value="2">Dining &amp; kitchen</option><option value="3">Bedroom wing</option><option value="4">Entrance</option><option value="5">Main bedroom</option><option value="6">Bedroom 2 · Twin</option><option value="7">Bedroom 3 · Single</option><option value="8">Both bathrooms</option></select><button id="measure" aria-pressed="false">Measure</button></div>
  <div class="tools" id="tools3" hidden>
   <select id="cameraList" aria-label="3D camera">
    <option value="Overview">3D overview</option>
    <optgroup label="Inside the home">
-    <option value="Main">From entrance</option><option value="Teal">Lounge</option>
+    <option value="Landing">Gated entrance</option><option value="Door">Front door</option><option value="Main">Living room</option><option value="Teal">Lounge</option>
     <option value="Balcony">Balcony</option><option value="Dining">Dining area</option><option value="Reverse">From dining</option>
     <option value="Kitchen">Kitchen</option><option value="Passage">Bedroom passage</option>
    </optgroup>
-   <optgroup label="Estimated rooms">
-    <option value="MainBed">Main bedroom</option><option value="Ensuite">En suite</option>
-    <option value="Bed2">Bedroom 2</option><option value="Bed3">Bedroom 3</option><option value="Shared">Shared bathroom</option>
+   <optgroup label="Bedrooms and bathrooms">
+    <option value="MainBed">Main bedroom</option><option value="Headboard">Fitted headboard</option><option value="Ensuite">En suite · Bath</option>
+    <option value="Bed2">Bedroom 2 · Twin</option><option value="TwinDesk">Twin room storage</option>
+    <option value="Bed3">Bedroom 3 · Single</option><option value="SingleDesk">Single room storage</option>
+    <option value="Shared">Shared bathroom</option><option value="Shower">Shared shower</option>
    </optgroup>
   </select>
   <select id="renderList" aria-label="Rendered angle" hidden>
    <option value="plan">Cutaway</option><option value="01">From entrance</option><option value="02">Dining area</option><option value="04">Kitchen</option>
+   <option value="13">Gated entrance</option><option value="06">Main bedroom</option><option value="15">Fitted headboard</option>
+   <option value="10">En suite · Bath</option><option value="07">Bedroom 2 · Twin</option><option value="08">Bedroom 3 · Single</option>
+   <option value="09">Shared bathroom</option><option value="18">Shared shower</option>
   </select>
   <button id="renders" aria-pressed="false">Renders</button>
  </div></div>
@@ -88,17 +93,18 @@ aside{display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 117px
  <div class="switches" id="switch2"><label><input type="checkbox" id="dims" checked>Dimensions</label><label><input type="checkbox" id="grid" checked>Tiles</label><label><input type="checkbox" id="labels" checked>Labels</label><label><input type="checkbox" id="route">Bedroom route</label></div>
 </section>
 <aside>
-<div class="card"><span id="kicker" class="cap">Plan 02 &nbsp; / &nbsp; Non-corner</span><h2 id="headline">Current furniture</h2><p id="intro"></p>
+<div class="card"><span id="kicker" class="cap">Plan 03 &nbsp; / &nbsp; Non-corner</span><h2 id="headline">Current furniture</h2><p id="intro"></p>
 <div class="legend" id="legend"><span><i style="background:#203d3b"></i>Photo-based</span><span><i style="background:#728987"></i>Inferred walls</span></div></div>
 <div class="card" id="furniture">
 <div class="row"><label for="piece" class="cap">Furniture</label><div class="horizontal"><button id="undo">Undo</button><button id="reset">Reset</button></div></div>
 <select id="piece"></select><div id="readout"></div>
 <div class="horizontal"><button id="rotate">Rotate 90°</button><button id="remove">Set aside</button></div>
-<p id="help">Drag a piece or use the arrow keys to move it by 5 cm. Drag the background to pan. Pinch to zoom or choose a room above.</p>
+<p id="help">Drag a piece or use the arrow keys to move it by 5 cm. Drag the background to pan. Tap a room name to zoom in, or pinch to zoom.</p>
 <div id="warning" role="alert"></div><div id="message" role="status"></div>
 </div>
 <div class="card"><div class="cap">Photo estimates &nbsp; / &nbsp; metres</div><div id="metrics" class="metrics"></div><p id="reference"></p>
-<details><summary>What still needs checking</summary><p>The door beside the sofa is confirmed. The outside entrance, gate and dark cupboards remain unplaced. The bedroom route is confirmed. Room shapes, window positions, door swings and bathroom fixtures are provisional. The art and scenery are illustrative.</p><p>The reported 1,055 sq ft could include some or all of the entrance and balcony. The scale here follows the photos. Check actual clearances before buying furniture or ordering cabinetry.</p></details>
+<details><summary>What still needs checking</summary><p>The bedroom route, location of the twin beds, en suite bathtub and side of the entrance storage are confirmed. The wardrobe and desk in Bedroom 2 may be on the other side of the doorway. The gate opening, cabinet lengths, room boundaries, windows and door swings are estimated from the photos. Artwork and scenery are illustrative.</p><p>It is unclear whether the reported 1,055 sq ft includes the entrance and balcony. The plan uses the tile grid for scale. Check actual clearances before buying furniture or ordering cabinetry.</p></details>
+<a class="sheet" href="plans/floor-plans.pdf" target="_blank" rel="noopener">Printable floor plans (PDF) ↗</a>
 </div>
 </aside>
 </main>

@@ -1,27 +1,27 @@
 # Pearl Garden in 2D and 3D
 
-**Revision 02** · Non-corner apartment · Three bedrooms · Two bathrooms
+**Revision 03** · Non-corner apartment · Three bedrooms · Two bathrooms
 
 **[Open the planner](https://ianyeoh0204.github.io/pearl-garden-floorplan/)**  ·  [Start in 3D](https://ianyeoh0204.github.io/pearl-garden-floorplan/#3d)  ·  [Printable drawings](https://ianyeoh0204.github.io/pearl-garden-floorplan/plans/floor-plans.pdf)
 
 Use **2D plan** or **3D view** on the same page. Each view follows the same three arrangements. Furniture changes stay in your browser and are visible in both views. Sharing the link opens the starting arrangement.
 
-[![Proposed layout in 3D](assets/proposed-plan.webp)](https://ianyeoh0204.github.io/pearl-garden-floorplan/#3d)
+[![Current layout in 3D](assets/current-plan.webp)](https://ianyeoh0204.github.io/pearl-garden-floorplan/#3d)
 
 ## Exploring on a phone
 
 - In **3D view**, drag to turn the model, pinch to zoom and use two fingers to pan. Tap a room label or choose a camera from the list. Use the arrows to take steps and **Overview** to return.
 - Choose **Move furniture** in the overview before dragging a piece. To compare arrangements, select **Fixed only**, **Current** or **Proposed**. Tap the expand icon for a larger view.
-- **Renders** shows fixed Blender views. Each layout has a cutaway, entrance and dining view. The retained kitchen is shared. **Live 3D** shows your edits. Browsers without WebGL or streamed decompression show the renders.
-- In **2D plan**, pinch or use the zoom controls. The three-dot menu on compact screens contains the file controls. Print the A3 PDF at actual size for a scale of 1 to 50.
+- **Renders** offers 12 still views per layout, including the gated entrance, both bathrooms and all three bedrooms. Unchanged views are shared across arrangements. **Live 3D** shows your edits. Browsers without WebGL or streamed decompression show the renders.
+- In **2D plan**, tap a room name to zoom in. Pinch or use the zoom controls. The three-dot menu on compact screens contains the file controls. Print the A3 PDF at actual size for a scale of 1 to 50.
 
 The published model uses original geometry and illustrated artwork and scenery. The visit photos and video stay outside this repository.
 
 | Drawing | What to look for |
 | --- | --- |
 | [Fixed features](plans/fixed.svg) | Arrows show the confirmed route from dining to the bedrooms and shared bathroom. |
-| [Current furniture](plans/current.svg) | Two sofas, the glass table and six chairs. Unverified beds and loose belongings are omitted. |
-| [Proposed furniture](plans/proposed.svg) | The long sofa faces the TV. A bench replaces the sofa by the kitchen, and two chairs and the loveseat are set aside. The beds illustrate possible sizes. |
+| [Current furniture](plans/current.svg) | Two sofas, glass dining table, six chairs, one double bed and three single beds. Personal belongings are omitted. |
+| [Proposed furniture](plans/proposed.svg) | The long sofa faces the TV. A bench replaces the sofa by the kitchen, and two chairs and the loveseat are set aside. One bed is set aside in the twin room to free up desk space. |
 
 ![Current floor plan](plans/current.svg)
 
@@ -29,11 +29,11 @@ The published model uses original geometry and illustrated artwork and scenery. 
 
 In 2D, choose a room to zoom in, then drag a piece or select it in the furniture list. The arrow keys move the selected piece by 5 cm and R rotates it. **Measure** shows the estimated distance between two points on the plan. Use **Undo** to reverse a move or **Reset** to restore the active preset.
 
-Edits live in the browser until the page closes. **Save layout** downloads all three arrangements as JSON. Use **Open** to restore a revision 02 save. **Export SVG** produces the full drawing of the active arrangement with the selected layers. The ruler is a temporary overlay.
+Edits live in the browser until the page closes. **Save layout** downloads all three arrangements as JSON. Use **Open** to restore a revision 03 save. Revision 02 files can be imported if the pieces still fit. Check any bed positions that were reset to fit the new cabinets. **Export SVG** produces the full drawing of the active arrangement with the selected layers. The ruler is a temporary overlay.
 
 ## What the drawing represents
 
-The living and dining grid uses an estimated 405 mm from grout centre to grout centre. The estimate comes from perspective-corrected photo views and two approximate height references. The dining air conditioner appears about 78 cm wide. Its model is unknown. The kitchen and balcony tile patterns are illustrative.
+The living and dining grid uses an estimated 405 mm from grout centre to grout centre. The estimate comes from perspective-corrected photo views and two approximate height references. The dining air conditioner appears about 78 cm wide. Its model is unknown. The smaller grids in the kitchen, bathrooms, entrance and balcony are illustrative.
 
 | Reference span | Estimate |
 | --- | ---: |
@@ -46,15 +46,30 @@ The living and dining grid uses an estimated 405 mm from grout centre to grout c
 
 The [Penang property market report, Table 6.21](https://www.pam.org.my/images/resources/references/propmarketreport/PULAU_PINANG.pdf#page=63) records an average of 98 m² for six apartments. [Brickz](https://www.brickz.my/transactions/residential/penang/sungai-ara/pearl-garden/non-landed/) reports 1,055 sq ft for three sales. These figures serve as context. Neither source establishes this apartment’s boundaries. The drawing does not force a total floor area.
 
-Dark walls follow photographed spaces. Paler walls are inferred. The front door location and the route between rooms were confirmed. The outer entrance, gate and dark cabinets are deliberately left unplaced. The bedroom outlines, bathroom fixtures, window positions, door swings and some fitted pieces need checking. A mirrored rooftop apartment was used for context only. No roof terrace is assumed.
+Dark walls follow the photographed rooms. Paler walls are estimated. The gated entrance is shown separately from the interior, with a dark return of cabinets on the kitchen side and a narrow leaf beside the main door. Its outline, cabinetry and gate widths are approximate. The area calculation for the balcony and the gated landing remains unknown.
 
-Use the drawing to compare arrangements. Check dimensions, clearances and built-ins on site before renovation.
+## Room guide
 
-## Next walkthrough
+| From the dining area | Fitted details and current furniture |
+| --- | --- |
+| Straight ahead, Bedroom 2 | Two teal headboards at the window, a table between the beds and an ivory wardrobe with a writing surface. |
+| Left, Bedroom 3 | A single bed with a blue headboard, a rounded desk and a grey wardrobe. |
+| Right, shared bathroom | A shower heater, a high exhaust fan and a dark vanity opposite the toilet. |
+| End of the passage, main bedroom | A fitted maple surround and bedside drawers face a five-door wardrobe. The en suite has a tub, storage heater and pedestal basin. |
 
-1. Start at the landing and follow the gate, dark cabinets and front door into the living room in one continuous shot.
-2. Show the tile grid, dining window, kitchen slider and balcony doors from both directions.
-3. Walk from dining into each bedroom and both bathrooms. Include the hinge side of each door and the ends of the fitted cabinets.
+The route to the rooms, the twin room, the en suite bathtub and the side of the entrance cabinets have been confirmed. The wardrobe and desk in Bedroom 2 may be on the other side of its doorway. The positions of the fixtures, window sizes and door swings still need checking. The rooftop reference was a different apartment. No roof terrace is assumed.
+
+The first clearance worth checking is the space at the foot of the main bed. The starting layout allows roughly 50 cm in front of the wardrobe. Check door travel with the bed in place. Use this model for comparing arrangements and verify dimensions before buying furniture or planning construction.
+
+## Room views
+
+| Gated entrance | Main bedroom |
+| --- | --- |
+| ![Corner storage and grille](assets/current-13.webp) | ![Fitted headboard and wardrobe](assets/current-06.webp) |
+| **Bedroom 2** | **Bedroom 3** |
+| ![Twin beds by the window](assets/current-07.webp) | ![One bed and a curved desk](assets/current-08.webp) |
+| **En suite** | **Shared bathroom** |
+| ![Tub with storage heater](assets/current-10.webp) | ![Vanity opposite WC](assets/current-09.webp) |
 
 ## Build and test
 
@@ -79,9 +94,9 @@ To regenerate everything after editing the layout, run these commands with Blend
 ```sh
 node build.mjs --geometry
 blender -b --factory-startup --python-exit-code 1 -P model/scene.py -- --blend ../apartment.blend
-blender -b ../apartment.blend --python-exit-code 1 -P model/previews.py -- Current 01 02 04 overview
-blender -b ../apartment.blend --python-exit-code 1 -P model/previews.py -- Proposed 01 02 overview
-blender -b ../apartment.blend --python-exit-code 1 -P model/previews.py -- "Fixed only" 01 02 overview
+blender -b ../apartment.blend --python-exit-code 1 -P model/previews.py -- Current 01 02 04 06 07 08 09 10 13 15 18 overview
+blender -b ../apartment.blend --python-exit-code 1 -P model/previews.py -- Proposed 01 02 07 08 13 overview
+blender -b ../apartment.blend --python-exit-code 1 -P model/previews.py -- "Fixed only" 01 02 06 07 08 13 15 overview
 node build.mjs
 node test.mjs
 python3 print.py

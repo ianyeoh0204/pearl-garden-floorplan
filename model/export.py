@@ -18,7 +18,7 @@ def geom():
             ids=arr(len(me.loop_triangles),3,np.int32,me.loop_triangles,'loops').ravel()
             normals=arr(len(me.corner_normals),3,np.float32,me.corner_normals,'vector')@rot.T
             parts=g
-            if g in ('Kitchen','Bathrooms') and pos[:,2].min()>1.06: parts='Upper joinery'
+            if g in ('Kitchen','Bathrooms','Headwall') and pos[:,2].min()>1.06: parts='Upper joinery'
             geo[(parts,m)].append(np.column_stack([pos[lp[ids]],normals[ids]]))
     print('Mesh parts:',len(geo),flush=True)
     # Indirect occlusion in a static room and each movable piece separately.
@@ -105,11 +105,11 @@ for g,col in collections.items():
     else:new.collection.children.link(col)
 
 txt=bpy.data.texts.new('START HERE')
-txt.write('''Pearl Garden · Revision 02 · Planning model
+txt.write('''Pearl Garden · Revision 03 · Planning model
 Use the Scene menu for Current, Proposed and Fixed only. The room cameras are in Cameras.
 In the Outliner search for MOVE and select the parent of a piece. G moves it and R Z rotates it.
 The model uses metres. It shares its floor layout with the interactive plan. Heights, bedroom and
-bathroom details are estimated. The outside entrance and gate have no confirmed outline.
+bathroom details are estimated. The gated landing and cabinet sizes remain approximate.
 The distant scenery and artwork are illustrative. Confirm sizes on site before renovations.
 ''')
 for screen in bpy.data.screens:

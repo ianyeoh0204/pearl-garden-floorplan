@@ -20,10 +20,13 @@ def dim(d,fields):
     return [d[k]/100 for k in fields.split()]
 W,B,T,L,P,K1,K2,D,DL = dim(hall,'width extension tvToTeal tealToDining passage sliderTop sliderBottom doorHinge doorLeaf')
 E,KE,A,B3,B2,C,F,M,N,EN = dim(wing,'kitchenEdge kitchenEnd balconyDepth bedroom3Edge bedroom2Edge passageEdge bathEdge mainPartition mainEnd ensuiteEnd')
+SL=hall['sideLeaf']/100
+J,gateX,gap,landingStart,landingEnd=dim(wing,'bathPartition gateLine gateOpening entryStart entryEnd')
 H = home['lowerCeiling']/100
 pitch = home['pitch']/100
 random.seed(770)
 bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.file_preview_type='NONE'
 sc=bpy.context.scene
 sc.name='01   |   Current'
 sc.unit_settings.system='METRIC'
@@ -207,6 +210,7 @@ def include(name):
     exec(compile(path.read_text(),str(path),'exec'),globals())
 include('shell.py')
 include('joinery.py')
+include('fittings.py')
 include('furniture.py')
 include('art.py')
 include('lighting.py')

@@ -1,5 +1,5 @@
 {
- "revision": 2,
+ "revision": 3,
  "description": "Centimetres in plan. The teal corner is (0,0). Right is toward the kitchen. Down is toward the TV wall.",
  "pitch": 40.5,
  "lowerCeiling": 252.0,
@@ -13,19 +13,25 @@
   "sliderTop": 296,
   "sliderBottom": 103,
   "doorHinge": 303,
-  "doorLeaf": 92
+  "doorLeaf": 88,
+  "sideLeaf": 39
  },
  "inferred": {
   "kitchenEdge": 545,
   "kitchenEnd": 64,
   "balconyDepth": 103,
   "bedroom3Edge": 348,
-  "bedroom2Edge": 460,
-  "passageEdge": 126,
+  "bedroom2Edge": 474,
+  "passageEdge": 116,
   "bathEdge": 163,
   "mainPartition": 613,
+  "bathPartition": 643,
   "mainEnd": 934,
-  "ensuiteEnd": 856
+  "ensuiteEnd": 856,
+  "gateLine": 545,
+  "gateOpening": 102,
+  "entryEnd": 265,
+  "entryStart": -53
  },
  "furniture": [
   [ "sofa", "Black sofa", "sofa", 177, 80, [ 248, 10, 90 ], [ -102, 45, 0 ] ],
@@ -42,9 +48,10 @@
   [ "bench", "Slim bench", "bench", 111, 33, null, [ 271, 29, 90 ] ],
   [ "plant", "Potted plant", "plant", 42, 42, null, [ 265, -58, 0 ] ],
   [ "lamp", "Floor lamp", "lamp", 28, 28, null, [ 24, 41, 0 ] ],
-  [ "mainBed", "Main bed option", "bed", 161, 210, null, [ -330, -784, 90 ] ],
-  [ "twin", "Bedroom 2 bed option", "bed", 108, 202, null, [ -330, -528, 90 ] ],
-  [ "single", "Bedroom 3 bed option", "bed", 106, 201, null, [ -233, -129, 180 ] ],
-  [ "side", "Bedside table", "side", 40, 41, null, [ -412, -674, 0 ] ]
+  [ "mainBed", "Main double bed", "bed", 158, 198, [ -304, -728, 180 ], [ -304, -728, 180 ] ],
+  [ "twin", "Bedroom 2 left bed", "bed", 93, 196, [ -369, -365, -90 ], [ -369, -365, -90 ] ],
+  [ "second", "Bedroom 2 right bed", "bed", 93, 196, [ -369, -557, -90 ], null ],
+  [ "single", "Bedroom 3 single", "bed", 97, 198, [ -243, -252, -90 ], [ -243, -252, -90 ] ],
+  [ "side", "Bedside table", "side", 40, 41, null, [ -318, -179, 0 ] ]
  ]
 }

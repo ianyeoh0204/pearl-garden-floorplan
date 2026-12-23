@@ -23,7 +23,8 @@ const page=source('page.html').replace('<!--MOBILE-->',()=>source('view.css'));
 function bundle(loaders){
  const code=['"use strict";','let syncScene=null;',renderCode,source('controls.js'),'const model='+JSON.stringify(model)+';',loaders,source('viewer.js'),source('interface.js')].join('\n');
  if(/<\/script>/i.test(code))throw Error('Invalid inline program');
- return page.replace('<!--PROGRAM-->',()=>'<script>\n'+code+'\n</script>')
+ const documentPage=loaders.includes('const previews=')?page.replace('href="plans/floor-plans.pdf"','href="https://ianyeoh0204.github.io/pearl-garden-floorplan/plans/floor-plans.pdf"'):page;
+ return documentPage.replace('<!--PROGRAM-->',()=>'<script>\n'+code+'\n</script>')
 }
 const online=bundle(
  "const threeLibrary=()=>import('./vendor/three.module.min.js');\n"+
@@ -40,7 +41,7 @@ if(offline>0){
   const parts=x.trim().split(' as ');return parts.at(-1)+':'+parts[0]
  });
  const images={};
- for(const group of ['fixed','current','proposed'])for(const picture of ['plan','01','02',...(group==='current'?['04']:[])]){
+ for(const group of ['fixed','current','proposed'])for(const picture of ['plan','01','02','07','08','13',...(group==='current'?['04','09','10','18']:[]),...(group!=='proposed'?['06','15']:[])]){
   const file=group+'-'+picture+'.webp';
   images[file]='data:image/webp;base64,'+read('assets/'+file).toString('base64')
  }

@@ -128,11 +128,6 @@ vase(.006,.097,.77,.193,ceramic);leaves(.006,.097,.949,.365,6,True)
 bowl(-.04,-.203,.77,.135,oak)
 for i in range(3):ball('Mandarin',(-.04+.043*cos(i*tau/3),-.205+.043*sin(i*tau/3),.827),.042,clay,18)
 group('Media styling')
-box('TV',(-.509,-2.981,.954),(1.278,.05,.735),blk,.014)
-box('Dark screen',(-.509,-2.948,.954),(1.248,.012,.704),kblack,.004)
-for x in [-.986,-.025]:
-    for s in [-1,1]:
-        rod('Stand',(x,-2.98,.646),(x+.063*s,-2.98+.121*s,.523),.011,blk)
 vase(.396,-2.971,.519,.212,ceramic);vase(.244,-2.843,.519,.132,pot)
 books(-1.355,-2.951,.521)
 # subtle woven pattern, edge binding and thread lines
@@ -149,7 +144,7 @@ for x,m,an in [(-.528,cream,-.175),(-.235,rust,.18),(.532,sage,.11)]:
     z=.661 if m!=rust else .627;w=.439 if m!=rust else .375
     p=Vector((x,.042 if m!=rust else -.065,z));orientation=Euler((-.228,an,an)).to_matrix()
     wire('French seam',[tuple(p+orientation@Vector((w*.5*sp(cos(a),.43),-.008,w*.5*sp(sin(a),.43)))) for a in np.linspace(0,tau,79)],.0035,m,6)
-# Editable bed options, kept distinct from the fitted pieces.
+# The fitted arch stays on the wall when the main bed moves.
 almond=mat('Oat boucle','bdab91',.93,0,.67,scale=182)
 cotton=mat('Washed percale','f3ede0',.88,0,.41,scale=292)
 moss=mat('Olive linen','7d8872',.86,0,.52,scale=204)
@@ -158,10 +153,15 @@ def bed(key,cover):
     piece(key)
     w,h=items[key]['size']
     box('Recessed base',(0,0,.104),(w-.17,h-.161,.203),walnut,.024)
-    puff('Bed frame',(0,0,.242),(w,h,.266),almond,.158,.276)
-    puff('Headboard',(0,-h/2+.071,.556),(w,.14,.976),almond,.236,.295)
+    frame=maple if key=='mainBed' else dove if key=='single' else oat
+    box('Bed frame',(0,0,.229),(w,h,.306),frame,.018)
+    if key!='mainBed':
+        box('Head end',(0,-h/2+.042,.498),(w,.084,.954),frame,.016)
+        puff('Inset',(0,-h/2+.094,.676),(w-.071,.047,.522),slate if key=='single' else ocean,.122,.158)
+        for sg in [-1,1]:
+            for y in [-.44,.47]:box('Storage panel',(sg*(w/2-.003),y,.207),(.016,.881,.214),frame,.006)
     puff('Mattress',(0,.073,.461),(w-.026,h-.157,.218),cotton,.145,.319,crease=.014)
-    puff('Quilt',(0,.355,.573),(w-.009,h-.721,.123),cotton,.169,.465,crease=.011)
+    puff('Quilt',(0,.355,.573),(w-.009,h-.721,.123),sea if key=='mainBed' else cotton,.169,.465,crease=.011)
     num=2 if w>=1.307 else 1
     for n in range(num):
         xx=(w-.07)/num*(n+.5-num/2)
@@ -169,9 +169,11 @@ def bed(key,cover):
     puff('Folded cover',(0,.671,.648),(w-.003,.489,.057),cover,.114,.35,(0,0,.015),38,16,.012)
     for t in [.497,.528,.583]:box('Woven edge',(0,t,.676),(w-.06,.011,.0023),cotton,.001,(0,0,.015))
     puff('Cushion',(-.03,-.341,.759),(min(.711,w*.78),.216,.36),cover,.367,.58,(-.305,0,.04),30,18,.024)
-bed('mainBed',moss)
-bed('twin',biscuit)
-bed('single',sage)
+sea=mat('Bay blue linen','6187a7',.85,0,.38,scale=205)
+bed('mainBed',sea)
+bed('twin',ocean)
+bed('second',ocean)
+bed('single',biscuit)
 piece('side')
 box('Oak table',(0,0,.286),(.397,.4,.541),oak,.022)
 for z in [.172,.411]:box('Drawer',(.196,0,z),(.018,.379,.221),oak,.01);handle(.211,.0,z,True,.081)
@@ -185,6 +187,6 @@ for key,asset in items.items():
     fit_group(key,[-50*w,-50*d,100*w,100*d])
 
 # In plan coordinates the headboard sits on the negative-y edge.
-for key in ('mainBed','twin','single','bench'):
+for key in ('mainBed','twin','single','second','bench'):
     for ob in objects[key]:
         if ob.type=='MESH': ob.data.transform(Matrix.Rotation(pi,4,'Z'))

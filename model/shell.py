@@ -13,14 +13,16 @@ def tiled(n,x0,x1,y0,y1,p,materials,z=0,org=None):
         for y,v in zip(ys,ys[1:]):
             tile=random.choice(materials) if isinstance(materials,list) else materials
             span(n,x+.0016,u-.0016,y+.0016,v-.0016,z-.007,z,tile)
-# Keep the hall grout aligned across the teal return. No floor is assumed outside the entrance.
+# Keep the hall grout aligned across the teal return.
 for limits in [(-B,W,-T,0),(0,W,0,L),(-B3,0,0,P),(-B2,0,P,N)]:
     tiled('Porcelain',*limits,pitch,tiles,org=(.52*pitch,.1*pitch))
 tiled('Kitchen tile',W,E,KE,L,.34,wet,org=(W+.05,KE))
-tiled('Bathroom mosaic',0,F,L,EN,.26,tint,-.009)
-tiled('Balcony',-B-A,-B,-T,0,.30,wet,-.047,(-B,0))
+tiled('Shared bathroom',0,F,L,J,.20,mat('Grey mosaic','a3a29b',.52),-.009)
+tiled('En suite',0,F,J,EN,.25,mat('Sandstone mosaic','c19f7f',.61,0,.25,scale=8),-.009)
+tiled('Entry tile',W+.10,gateX,-T,KE-.05,.20,mat('Landing ceramic','c3b39f',.61),-.013,(W+.1,-landingStart))
+tiled('Balcony',-B-A,-B,-T,0,.20,wet,-.047,(-B,0))
 # Rocker trim and secure threshold at the only confirmed opening.
-span('Entry threshold',W,W+.105,-D,DL-D,-.15,.014,ash,.002)
+span('Entry threshold',W,W+.105,-D,DL+SL-D,-.15,.014,ash,.002)
 section=mat('Section line','234d4b',.8)
 faint=mat('Estimated partition','789592',.75)
 sash=mat('Window line','c5dedc',.47)
@@ -75,23 +77,45 @@ for side,ax,lo,hi,sill,head,n in windows:
     for i in range(4*n+1):
         frame('Security bar',lo+i*(hi-lo)/(4*n),(sill+head)/2,.035 if i%4==0 else .013,head-sill,.041,blk)
     group('Sky')
-    o=frame('Diffuse window',mid,(sill+head)/2,hi-lo+.33,head-sill+.36,.012,sky,.104 if ax>0 else -.104)
+    # Limit the dining light panel to its own reveal beside the bathroom.
+    left=F+.10 if not side and lo<2 else lo-.165
+    right=hi+.165
+    o=frame('Diffuse window',(left+right)/2,(sill+head)/2,right-left,head-sill+.36,.012,sky,.104 if ax>0 else -.104)
     o.visible_shadow=False
     group('Light')
     if side:
         light('Side window',(ax+(.13 if ax<0 else -.13),mid,(sill+head)/2),115 if n>=3 else 31,hi-lo,'f3f7ff',(ax+(2 if ax<0 else -2),mid,.88),head-sill)
 
 # Doorway trim and open leaves. Their hinge and two endpoints come from the swing symbols.
-for j,(x,y,ex,ey,px,py) in enumerate(plan['doors']):
+foldFinish=mat('Cream folding panel','eadcc1',.42)
+for j,(x,y,ex,ey,px,py,*kind) in enumerate(plan['doors']):
     x,y,ex,ey,px,py=x*.01,-y*.01,ex*.01,-ey*.01,px*.01,-py*.01
     side=x==ex
     group('Doors')
     finish=door if j>=3 else kfront
+    if j==5:
+        for z,h in [(1.045,2.08),(.44,.55),(1.025,.32),(1.637,.732)]:
+            box('Narrow door leaf',(x,ey+SL/2,z),(.04 if h>2 else .058,SL if h>2 else SL-.123,h),door,.006)
+            if h<2:box('Secondary bevel',(x,ey+SL/2,z),(.07,SL-.159,h-.042),door,.006)
+        box('Side jamb',(x,ey+SL,1.065),(.144,.043,2.13),door,.005)
+        group('Cut')
+        box('Side leaf cap',(x,ey+SL/2,cut),(.065,SL,.009),door)
+        group('Doors')
     for a,b in [(x,y),(ex,ey)]:
         box('Casing',(a,b,1.065),(.144,.043,2.13) if side else (.043,.144,2.13),finish,.005)
     width=math.hypot(ex-x,ey-y)
     for z,th,hh,ma in [(2.11,.144,.06,finish),((2.135+H)*.5,.10,H-2.135,wall)]:
-        box('Lintel',((x+ex)/2,(y+ey)/2,z),(th,width+.045,hh) if side else (width+.045,th,hh),ma,.003)
+        extra=SL if j==5 else 0
+        box('Lintel',((x+ex)/2,(y+ey+extra)/2,z),(th,width+.045+extra,hh) if side else (width+.045,th,hh),ma,.003)
+    if kind==['fold']:
+        for u,v,a,b in [(x,y,px,py),(px,py,x+.03,y-.18)]:
+            orient=(0,0,math.atan2(b-v,a-u))
+            for z,h,d,m in [(1.044,2.07,.024,white),(.51,.905,.028,foldFinish),(1.542,.99,.028,foldFinish)]:
+                box('Bifold panel',((u+a)/2,(v+b)/2,z),(math.hypot(b-v,a-u)-(0 if m==white else .055),d,h),m,.003,orient)
+            group('Cut')
+            box('Folded trim',((u+a)/2,(v+b)/2,cut),(math.hypot(b-v,a-u),.035,.008),white,.002,orient)
+            group('Doors')
+        continue
     def leaf(t,z,l,d,h,ma,offset=0):
         box('Door field',(x+(px-x)*t+(offset if not side else 0),y+(py-y)*t+(offset if side else 0),z),(l,d,h) if side else (d,l,h),ma,.004)
     leaf(.51,1.048,width-.028,.037,2.072,finish)

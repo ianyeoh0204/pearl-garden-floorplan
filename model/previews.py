@@ -16,8 +16,8 @@ def snapshot(s, key, filename, w, h, samples=10):
     print('Rendering',filename,flush=True)
     bpy.ops.render.render(write_still=True,scene=s.name)
 def overview(s):
-    skip={'Light','Ceiling','Curtains','Sky','Glazing','Decor'}
-    clipped={'Walls','Doors','Grilles','Kitchen','Bathrooms','Closet','Fridge'}
+    skip={'Light','Ceiling','Curtains','Sky','Glazing','Decor','Main air'}
+    clipped={'Walls','Doors','Grilles','Kitchen','Bathrooms','Closet','Fridge','Twin closet','Main closet','Headwall','Entry storage','Shoe cabinet'}
     # Trim the walls only for the fallback. The interactive viewer uses a clipping plane.
     bpy.context.window.scene=s
     deps=bpy.context.evaluated_depsgraph_get()
@@ -44,21 +44,21 @@ def overview(s):
                 bm.free()
     if bpy.data.collections.get('Cut'):
         s.collection.children.link(bpy.data.collections['Cut'])
-    bpy.ops.mesh.primitive_cube_add(size=1,location=(-.405,1.105,1.101))
-    bpy.context.object.dimensions=(.57,1.95,.012)
+    bpy.ops.mesh.primitive_cube_add(size=1,location=(3.405,1.025,1.101))
+    bpy.context.object.dimensions=(.61,.63,.012)
     bpy.ops.mesh.primitive_plane_add(size=190,location=(0,0,-.17))
     o=bpy.context.object
     m=bpy.data.materials.new('Studio')
     m.use_nodes=True
     m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(.92,.91,.85,1)
     o.data.materials.append(m)
-    center=Vector((.23,3.04,.29))
+    center=Vector((.17,2.84,.29))
     bpy.ops.object.camera_add(location=(6,-13.6,24.2))
     cam=bpy.context.object
     cam.name='Overview'
     cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.type='ORTHO'
-    cam.data.ortho_scale=14.52
+    cam.data.ortho_scale=15.18
     bpy.ops.object.light_add(type='AREA',location=(-4.5,-3.6,9))
     a=bpy.context.object
     a.rotation_euler=(center-a.location).to_track_quat('-Z','Y').to_euler()
@@ -76,4 +76,4 @@ for key in args[1:]:
         overview(s)
         snapshot(s,'Overview',name.lower().split()[0]+'-plan',1058,1150,9)
     else:
-        snapshot(s,key,name.lower().split()[0]+'-'+key,1200,780,13)
+        snapshot(s,key,name.lower().split()[0]+'-'+key,1080,702,10)

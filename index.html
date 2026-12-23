@@ -104,6 +104,16 @@ body.full #drawing{min-height:0}
 @media(max-width:550px){#drawing.overview{padding-top:13px}}
 @media(max-height:520px) and (orientation:landscape){body:not(.full) .canvas{height:77dvh;min-height:318px}#drawing{min-height:0}body:not(.full) aside{max-height:none}}
 
+#drawing [data-room-focus]{cursor:zoom-in;pointer-events:all}
+#drawing [data-room-focus]:is(:hover,:focus-visible) rect{fill:#e0f1e9;stroke:#197566}
+#drawing.overview .zoomName{transform:scale(var(--label-scale))}
+#drawing.overview [data-room-focus] text[font-size="19"]{font-size:19px}
+#drawing.overview [data-room-focus] text[font-size="18"]{font-size:18px}
+#drawing.overview [data-room-focus] text[font-size="15"]{font-size:15px}
+#drawing.overview text[fill="#a34e27"][font-size="19"]{font-size:24px}
+.sheet{display:inline-block;color:var(--green);font-size:13px;font-weight:600;margin-top:12px;text-underline-offset:3px}
+.sheet:hover{color:var(--ink)}
+
 </style>
 <header class="row">
 <div class="brand"><svg width="33" height="43" viewBox="0 0 36 44" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 40V19a16 16 0 0 1 32 0v21H2ZM9 40V19a9 9 0 0 1 18 0v7M2 26h32M18 26v14"/><circle cx="18" cy="19" r="3.4"/></svg><div><h1>Pearl Garden</h1><div class="cap">3 bedrooms &nbsp; · &nbsp; 2 baths</div></div></div>
@@ -117,22 +127,27 @@ body.full #drawing{min-height:0}
 <main class="workspace">
 <section aria-label="Interactive floor plan">
  <div class="row ribbon"><div class="tabs" aria-label="Layout"><button data-index="0">Fixed only</button><button data-index="1">Current</button><button data-index="2">Proposed</button></div>
- <div class="tools" id="tools2"><select id="focus" aria-label="Plan view"><option value="0">Full plan</option><option value="1">Living &amp; entry</option><option value="2">Dining &amp; kitchen</option><option value="3">Bedrooms</option></select><button id="measure" aria-pressed="false">Measure</button></div>
+ <div class="tools" id="tools2"><select id="focus" aria-label="Plan view"><option value="0">Full plan</option><option value="1">Living &amp; entry</option><option value="2">Dining &amp; kitchen</option><option value="3">Bedroom wing</option><option value="4">Entrance</option><option value="5">Main bedroom</option><option value="6">Bedroom 2 · Twin</option><option value="7">Bedroom 3 · Single</option><option value="8">Both bathrooms</option></select><button id="measure" aria-pressed="false">Measure</button></div>
  <div class="tools" id="tools3" hidden>
   <select id="cameraList" aria-label="3D camera">
    <option value="Overview">3D overview</option>
    <optgroup label="Inside the home">
-    <option value="Main">From entrance</option><option value="Teal">Lounge</option>
+    <option value="Landing">Gated entrance</option><option value="Door">Front door</option><option value="Main">Living room</option><option value="Teal">Lounge</option>
     <option value="Balcony">Balcony</option><option value="Dining">Dining area</option><option value="Reverse">From dining</option>
     <option value="Kitchen">Kitchen</option><option value="Passage">Bedroom passage</option>
    </optgroup>
-   <optgroup label="Estimated rooms">
-    <option value="MainBed">Main bedroom</option><option value="Ensuite">En suite</option>
-    <option value="Bed2">Bedroom 2</option><option value="Bed3">Bedroom 3</option><option value="Shared">Shared bathroom</option>
+   <optgroup label="Bedrooms and bathrooms">
+    <option value="MainBed">Main bedroom</option><option value="Headboard">Fitted headboard</option><option value="Ensuite">En suite · Bath</option>
+    <option value="Bed2">Bedroom 2 · Twin</option><option value="TwinDesk">Twin room storage</option>
+    <option value="Bed3">Bedroom 3 · Single</option><option value="SingleDesk">Single room storage</option>
+    <option value="Shared">Shared bathroom</option><option value="Shower">Shared shower</option>
    </optgroup>
   </select>
   <select id="renderList" aria-label="Rendered angle" hidden>
    <option value="plan">Cutaway</option><option value="01">From entrance</option><option value="02">Dining area</option><option value="04">Kitchen</option>
+   <option value="13">Gated entrance</option><option value="06">Main bedroom</option><option value="15">Fitted headboard</option>
+   <option value="10">En suite · Bath</option><option value="07">Bedroom 2 · Twin</option><option value="08">Bedroom 3 · Single</option>
+   <option value="09">Shared bathroom</option><option value="18">Shared shower</option>
   </select>
   <button id="renders" aria-pressed="false">Renders</button>
  </div></div>
@@ -168,17 +183,18 @@ body.full #drawing{min-height:0}
  <div class="switches" id="switch2"><label><input type="checkbox" id="dims" checked>Dimensions</label><label><input type="checkbox" id="grid" checked>Tiles</label><label><input type="checkbox" id="labels" checked>Labels</label><label><input type="checkbox" id="route">Bedroom route</label></div>
 </section>
 <aside>
-<div class="card"><span id="kicker" class="cap">Plan 02 &nbsp; / &nbsp; Non-corner</span><h2 id="headline">Current furniture</h2><p id="intro"></p>
+<div class="card"><span id="kicker" class="cap">Plan 03 &nbsp; / &nbsp; Non-corner</span><h2 id="headline">Current furniture</h2><p id="intro"></p>
 <div class="legend" id="legend"><span><i style="background:#203d3b"></i>Photo-based</span><span><i style="background:#728987"></i>Inferred walls</span></div></div>
 <div class="card" id="furniture">
 <div class="row"><label for="piece" class="cap">Furniture</label><div class="horizontal"><button id="undo">Undo</button><button id="reset">Reset</button></div></div>
 <select id="piece"></select><div id="readout"></div>
 <div class="horizontal"><button id="rotate">Rotate 90°</button><button id="remove">Set aside</button></div>
-<p id="help">Drag a piece or use the arrow keys to move it by 5 cm. Drag the background to pan. Pinch to zoom or choose a room above.</p>
+<p id="help">Drag a piece or use the arrow keys to move it by 5 cm. Drag the background to pan. Tap a room name to zoom in, or pinch to zoom.</p>
 <div id="warning" role="alert"></div><div id="message" role="status"></div>
 </div>
 <div class="card"><div class="cap">Photo estimates &nbsp; / &nbsp; metres</div><div id="metrics" class="metrics"></div><p id="reference"></p>
-<details><summary>What still needs checking</summary><p>The door beside the sofa is confirmed. The outside entrance, gate and dark cupboards remain unplaced. The bedroom route is confirmed. Room shapes, window positions, door swings and bathroom fixtures are provisional. The art and scenery are illustrative.</p><p>The reported 1,055 sq ft could include some or all of the entrance and balcony. The scale here follows the photos. Check actual clearances before buying furniture or ordering cabinetry.</p></details>
+<details><summary>What still needs checking</summary><p>The bedroom route, location of the twin beds, en suite bathtub and side of the entrance storage are confirmed. The wardrobe and desk in Bedroom 2 may be on the other side of the doorway. The gate opening, cabinet lengths, room boundaries, windows and door swings are estimated from the photos. Artwork and scenery are illustrative.</p><p>It is unclear whether the reported 1,055 sq ft includes the entrance and balcony. The plan uses the tile grid for scale. Check actual clearances before buying furniture or ordering cabinetry.</p></details>
+<a class="sheet" href="plans/floor-plans.pdf" target="_blank" rel="noopener">Printable floor plans (PDF) ↗</a>
 </div>
 </aside>
 </main>
@@ -186,10 +202,10 @@ body.full #drawing{min-height:0}
 <script>
 "use strict";
 let syncScene=null;
-const home={"revision":2,"description":"Centimetres in plan. The teal corner is (0,0). Right is toward the kitchen. Down is toward the TV wall.","pitch":40.5,"lowerCeiling":252,"acWidth":78,"hall":{"width":293,"extension":234,"tvToTeal":325,"tealToDining":445,"passage":315,"sliderTop":296,"sliderBottom":103,"doorHinge":303,"doorLeaf":92},"inferred":{"kitchenEdge":545,"kitchenEnd":64,"balconyDepth":103,"bedroom3Edge":348,"bedroom2Edge":460,"passageEdge":126,"bathEdge":163,"mainPartition":613,"mainEnd":934,"ensuiteEnd":856},"furniture":[["sofa","Black sofa","sofa",177,80,[248,10,90],[-102,45,0]],["love","Loveseat","love",156,78,[-101,44,0],null],["table","Smoked glass table","table",85,143,[166,-256,0],[155,-260,0]],["chair1","Dining chair 1","chair",45,49,[106,-224,-90],[96,-228,-90]],["chair2","Dining chair 2","chair",45,49,[106,-288,-90],[96,-292,-90]],["chair3","Dining chair 3","chair",45,49,[226,-224,90],[214,-228,90]],["chair4","Dining chair 4","chair",45,49,[226,-288,90],[214,-292,90]],["chair5","Dining chair 5","chair",45,49,[166,-169,180],null],["chair6","Dining chair 6","chair",45,49,[166,-343,0],null],["rug","Woven rug","rug",204,198,null,[-84,159,0]],["coffee","Coffee table","coffee",79,62,null,[-76,158,0]],["bench","Slim bench","bench",111,33,null,[271,29,90]],["plant","Potted plant","plant",42,42,null,[265,-58,0]],["lamp","Floor lamp","lamp",28,28,null,[24,41,0]],["mainBed","Main bed option","bed",161,210,null,[-330,-784,90]],["twin","Bedroom 2 bed option","bed",108,202,null,[-330,-528,90]],["single","Bedroom 3 bed option","bed",106,201,null,[-233,-129,180]],["side","Bedside table","side",40,41,null,[-412,-674,0]]]};
+const home={"revision":3,"description":"Centimetres in plan. The teal corner is (0,0). Right is toward the kitchen. Down is toward the TV wall.","pitch":40.5,"lowerCeiling":252,"acWidth":78,"hall":{"width":293,"extension":234,"tvToTeal":325,"tealToDining":445,"passage":315,"sliderTop":296,"sliderBottom":103,"doorHinge":303,"doorLeaf":88,"sideLeaf":39},"inferred":{"kitchenEdge":545,"kitchenEnd":64,"balconyDepth":103,"bedroom3Edge":348,"bedroom2Edge":474,"passageEdge":116,"bathEdge":163,"mainPartition":613,"bathPartition":643,"mainEnd":934,"ensuiteEnd":856,"gateLine":545,"gateOpening":102,"entryEnd":265,"entryStart":-53},"furniture":[["sofa","Black sofa","sofa",177,80,[248,10,90],[-102,45,0]],["love","Loveseat","love",156,78,[-101,44,0],null],["table","Smoked glass table","table",85,143,[166,-256,0],[155,-260,0]],["chair1","Dining chair 1","chair",45,49,[106,-224,-90],[96,-228,-90]],["chair2","Dining chair 2","chair",45,49,[106,-288,-90],[96,-292,-90]],["chair3","Dining chair 3","chair",45,49,[226,-224,90],[214,-228,90]],["chair4","Dining chair 4","chair",45,49,[226,-288,90],[214,-292,90]],["chair5","Dining chair 5","chair",45,49,[166,-169,180],null],["chair6","Dining chair 6","chair",45,49,[166,-343,0],null],["rug","Woven rug","rug",204,198,null,[-84,159,0]],["coffee","Coffee table","coffee",79,62,null,[-76,158,0]],["bench","Slim bench","bench",111,33,null,[271,29,90]],["plant","Potted plant","plant",42,42,null,[265,-58,0]],["lamp","Floor lamp","lamp",28,28,null,[24,41,0]],["mainBed","Main double bed","bed",158,198,[-304,-728,180],[-304,-728,180]],["twin","Bedroom 2 left bed","bed",93,196,[-369,-365,-90],[-369,-365,-90]],["second","Bedroom 2 right bed","bed",93,196,[-369,-557,-90],null],["single","Bedroom 3 single","bed",97,198,[-243,-252,-90],[-243,-252,-90]],["side","Bedside table","side",40,41,null,[-318,-179,0]]]};
 // SVG, plan scale in cm. The PDF is built from these same shapes.
-const {width:W,extension:B,tvToTeal:T,tealToDining:L,passage:P,sliderTop:K1,sliderBottom:K2,doorHinge:D,doorLeaf:DL}=home.hall;
-const {kitchenEdge:E,kitchenEnd:KE,balconyDepth:A,bedroom3Edge:B3,bedroom2Edge:B2,passageEdge:C,bathEdge:F,mainPartition:M,mainEnd:N,ensuiteEnd:EN}=home.inferred;
+const {width:W,extension:B,tvToTeal:T,tealToDining:L,passage:P,sliderTop:K1,sliderBottom:K2,doorHinge:D,doorLeaf:DL,sideLeaf:SL}=home.hall;
+const {kitchenEdge:E,kitchenEnd:KE,balconyDepth:A,bedroom3Edge:B3,bedroom2Edge:B2,passageEdge:C,bathEdge:F,bathPartition:J,mainPartition:M,mainEnd:N,ensuiteEnd:EN,gateLine:G,gateOpening:GO,entryStart:ES,entryEnd:GE}=home.inferred;
 const items=Object.fromEntries(home.furniture.map(([id,name,kind,w,d,a,b])=>[id,{id,name,kind,w,d,a,b}]));
 const ids=Object.keys(items);
 const titles=['Fixed features','Current furniture','Proposed furniture'];
@@ -224,21 +240,27 @@ function buildBase(grid=true,model=null){
   return box(x,y,w,d,...style)
  }
  const w=ink,h=light, floor='#f7f3ea',bed='#eef2ee',wet='#dcece9',rim='#7d9993',fitted='#c6b9a5',edge='#80725f';
- let s=box(-B,0,B+W,T,floor)+box(0,-L,W,L,floor)+box(-C,-M,C,M-P,bed)+box(-B3,-P,B3,P,bed)+box(-B2,-M,B2-C,M-P,bed)+box(-B2,-N,B2,N-M,bed)+box(0,-EN,F,EN-L,wet)+box(-B-A,0,A,T,'#e3ebe7')+box(W+5,-L,E-W-5,L-KE,'#eee8dc');
+ let s=box(-B,0,B+W,T,floor)+box(0,-L,W,L,floor)+box(-C,-M,C,M-P,bed)+box(-B3,-P,B3,P,bed)+box(-B2,-M,B2-C,M-P,bed)+box(-B2,-N,B2,N-M,bed)+box(0,-EN,F,EN-L,wet)+box(-B-A,0,A,T,'#e3ebe7')+box(W+5,-L,E-W-5,L-KE,'#eee8dc')+box(W+10,5-KE,G-W-10,T+KE-5,'#f2ebdf');
  if(grid){
   const spacing=home.pitch;
   for(let x=home.pitch*.52-6*spacing;x<W;x+=spacing)if(x>-B)s+=seg(x,x<0?0:-L,x,T,'#dbd7cc',.9);
   for(let y=-home.pitch*.10-10*spacing;y<T;y+=spacing)if(y>-L)s+=seg(y<0?0:-B,y,W,y,'#dbd7cc',.9);
+  function tiles(x0,y0,x1,y1,p,c){
+   for(let x=x0+p;x<x1;x+=p)s+=seg(x,y0,x,y1,c,.87);
+   for(let y=y0+p;y<y1;y+=p)s+=seg(x0,y,x1,y,c,.87);
+  }
+  tiles(-B3,-P,-10,-10,spacing,'#dbe4de');tiles(-B2,-N,-10,-P,spacing,'#dbe4de');
+  tiles(W+10,ES,G,T,20,'#d9cfbf');
   for(let x=W+39;x<E;x+=34)s+=seg(x,-L,x,-KE,'#ded9cb',.85);
   for(let y=-KE-34;y>-L;y-=34)s+=seg(W+5,y,E,y,'#ded9cb',.85);
-  for(let y=30;y<T;y+=30)s+=seg(-B-A,y,-B,y,'#c7d6d0',1);
-  for(let x=30;x<A;x+=30)s+=seg(-B-x,0,-B-x,T,'#c7d6d0',1);
+  for(let y=20;y<T;y+=20)s+=seg(-B-A,y,-B,y,'#c7d6d0',1);
+  for(let x=20;x<A;x+=20)s+=seg(-B-x,0,-B-x,T,'#c7d6d0',1);
  }
  const wall=(x,y,a,b,c=h,d=10)=>{if(model)model.walls.push([x,y,a,b,d,c===ink?'observed':'inferred']);s+=box(Math.min(x,a)-d/2,Math.min(y,b)-d/2,Math.abs(a-x)+d,Math.abs(b-y)+d,c)};
  // Connections from the dining area are known. The wing envelope is still estimated.
  wall(-B2-5,-N-5,-5,-N-5);wall(-5,-N-5,-5,-EN-5);wall(-5,-EN-5,F+5,-EN-5);
  wall(F+5,-EN-5,F+5,-L-5);wall(-B2-5,-N-5,-B2-5,-P+5);
- wall(-B2-5,-M,-116,-M);wall(-18,-M,F+5,-M);
+ wall(-B2-5,-M,-116,-M);wall(-18,-M,-5,-M);wall(-5,-J,F+5,-J);
  wall(-C,-M,-C,-434);wall(-C,-335,-C,-P+5);
  wall(-B2-5,-P+5,-117,-P+5);wall(-18,-P+5,-5,-P+5);
  wall(-B3-5,-P+5,-B3-5,-5);
@@ -246,7 +268,7 @@ function buildBase(grid=true,model=null){
  wall(-5,-L-5,157,-L-5);wall(W+5,-L-5,320,-L-5,w);wall(E-13,-L-5,E+5,-L-5,w);
  wall(E+5,-L-5,E+5,-KE,w);wall(W+5,-KE,E+5,-KE,w);
  wall(-B3-5,-5,-5,-5,w);wall(-5,-P+5,-5,-5,w);
- wall(W+5,-L-5,W+5,-K1-5,w);wall(W+5,-K2+5,W+5,D-DL-5,w);wall(W+5,D+5,W+5,T+5,w);
+ wall(W+5,-L-5,W+5,-K1-5,w);wall(W+5,-K2+5,W+5,D-DL-SL-5,w);wall(W+5,D+5,W+5,T+5,w);
  wall(-B-5,T+5,W+5,T+5,w);wall(-B-A-3,T+4,-B-5,T+4,rim,6);
  wall(-B-A-3,0,-B-5,0,rim,6);
  // Windows, grilles and sliding tracks
@@ -257,8 +279,8 @@ function buildBase(grid=true,model=null){
   s+=group(x,y,rot,g)
  }
  glazing(157,-L-5,W-157,0);glazing(320,-L-5,E-333,0,4);
- glazing(-B3-5,-274,170,90);glazing(-B2-5,-530,174,90);glazing(-B2-5,-892,205,90,4);
- glazing(F+5,-590,83,90,2);glazing(F+5,-790,103,90,2);
+ glazing(-B3-5,-274,170,90);glazing(-B2-5,-530,174,90);glazing(-B2-5,-870,182,90,3);
+ glazing(F+5,-603,92,90,2);glazing(F+5,-776,106,90,2);
  glazing(-B-4,0,T,90,4,8);
  s+=seg(-B-A,0,-B-A,T,rim,4)+seg(-B-A+6,0,-B-A+6,T,rim,1.5);
  for(let i=0;i<5;i++)s+=dot(-B-A+3,T*i/4,4,rim);
@@ -274,14 +296,24 @@ function buildBase(grid=true,model=null){
  door(-23,-P+5,-112,-P+5,-23,-P+94);
  door(-C,-340,-C,-429,-C-89,-340);
  door(-23,-M,-111,-M,-23,-M-88);
- door(-5,-594,-5,-515,74,-594);
- door(-5,-788,-5,-704,79,-788);
+ function bifold(x,y,len){
+  if(model)model.doors.push([x,y,x,y+len,x+len*.47,y+9,'fold']);
+  s+=line([[x,y],[x+len*.47,y+9],[x+3,y+18]],rim,3.6)+seg(x,y+18,x,y+len,rim,1.6,'4 5')+dot(x,y+len,2.7,rim);
+ }
+ bifold(-5,-594,79);bifold(-5,-788,84);
  door(W+5,D,W+5,D-DL,W+5-DL,D,ink);
- // The opening is located. Do not close the missing perimeter or assign a wardrobe.
- s+=seg(W+14,D-DL,W+53,D-DL,accent,1.9,'6 6')+seg(W+14,D,W+53,D,accent,1.9,'6 6');
- s+=line([[W+126,D-52],[W+28,D-52]],accent,3)+line([[W+42,D-61],[W+28,D-52],[W+42,D-43]],accent,3);
- s+=txt(W+132,D-98,'Entrance',21,accent)+txt(W+132,D-73,'Outer edges unknown',16,accent,400);
- s+=txt(W+80,D-21,'Front door',16,ink,600);
+ s+=fixture('sideLeaf',W+2,D-DL-SL,6,SL,'#a2ada3',ink,1.9);
+ // White security grille, return and gate opening on the tiled landing.
+ const screen=(x,y,a,b)=>{s+=seg(x,y,a,b,rim,5.7)+seg(x,y,a,b,paper,2,'4 5')};
+ screen(G,ES,G,GE-GO);screen(G,GE,G,T);screen(G,T,W+9,T);
+ s+=seg(G-4,GE-GO-90,G-4,GE-GO,rim,3)+seg(G,GE-GO,G,GE,accent,1.2,'4 5');
+ s+=line([[G+23,GE-44],[G-39,GE-44]],accent,2.7)+line([[G-29,GE-51],[G-39,GE-44],[G-29,GE-37]],accent,2.7);
+ s+=fixture('entryCab',W+55,ES+1,G-W-58,51,'#433b3a','#302d2a',2.2)+fixture('shoes',W+11,ES+1,44,135,'#433b3a','#302d2a',2.2);
+ for(let i=0;i<5;i++)s+=seg(W+55+i*(G-W-58)/5,ES+4,W+55+i*(G-W-58)/5,ES+49,'#86796b',1.4);
+ for(let i=0;i<10;i++)s+=seg(W+14,6+7*i,W+51,6+7*i,'#908477',1.6);
+ s+=box(W+12,ES+136,23,63,'none',edge,1.4)+seg(W+12,ES+136,W+35,ES+199,edge,1,'4 3');
+ s+=txt(448,ES+32,'Built-ins',17,'#fff9ed')+txt(G-46,GE-68,'Gate',15,teal);
+ s+=seg(W+15,D-43,W-14,D-43,accent,2.6)+line([[W-5,D-51],[W-14,D-43],[W-5,D-35]],accent,2.6);
  // Fixed features, including the painted and art walls
  s+=seg(-B,2,-5,2,'#086064',5)+seg(1,-266,1,-73,'#af603d',3);
  // High-level air conditioners sit above the furniture.
@@ -291,9 +323,24 @@ function buildBase(grid=true,model=null){
  for(let j=0;j<3;j++)s+=box(-158+73*j,T-42,70,34,'#706358','#50443b',1,1);
  s+=txt(-50,T-22,'TV console',17,'#fffbf0');
  s+=box(-89,T-15,78,14,'#fffefa','#607976',1.25,3)+txt(-50,T-4,'AC',10,ink);
- s+=fixture('desk2',-344,-P-57,123,53,'#cbc5b6',edge,1.4,11)+box(-311,-P-24,50,6,'#546161','none',0,2);
- s+=fixture('desk3',-176,-60,106,47,'#736559',edge,1.4,3)+fixture('wardrobe',-69,-208,57,195,fitted,edge,1.4);
- for(let k=0;k<4;k++)s+=seg(-63,-205+49*k,-63,-165+49*k,'#987c5c',2.5)+seg(-68,-160+49*k,-13,-160+49*k,edge,1.4);
+ // Fitted bedroom storage and writing surfaces.
+ function cabinet(id,x,y,w,d,count,fill,vertical){
+  s+=fixture(id,x,y,w,d,fill,edge,1.6);
+  for(let j=1;j<count;j++){
+   const xx=x+w*j/count,yy=y+d*j/count;
+   s+=vertical?seg(x,yy,x+w,yy,edge,1.1):seg(xx,y,xx,y+d,edge,1.1);
+  }
+ }
+ cabinet('closetMain',-368,-N+1,241,56,5,'#dfc09e',false);
+ s+=fixture('headwall',-436,-628,264,10,'#c59c76',edge,1.4,1);
+ for(const [id,x] of [['drawerA',-436],['drawerB',-223]])s+=fixture(id,x,-673,51,45,'#e2c7a6',edge,1.4,2)+seg(x+5,-668,x+46,-668,edge,1.1);
+ s+=fixture('desk3',-342,-66,223,55,'#b0b4b1',edge,1.4,15)+seg(-304,-55,-154,-55,'#8e9792',1);
+ cabinet('wardrobe',-69,-208,57,195,4,'#c5c4be',true);
+ s+=fixture('desk2',-260,-606,81,47,'#514f49',edge,1.4,3);
+ cabinet('closet2',-178,-606,56,170,4,'#e4dcc9',true);
+ s+=box(-175,-602,51,36,'#c7bba8',edge,1)+seg(-175,-602,-124,-566,edge,1.3);
+ s+=fixture('centreDesk',-472,-502,51,83,'#53504b',edge,1.4,3)+seg(-428,-496,-428,-425,'#d3c9ba',1.5);
+ for(const [x,y,ang] of [[-19,-816,90],[-290,-P-9,0],[-255,-19,0]])s+=group(x,y,ang,box(-39,-8,78,16,paper,rim,1,2)+txt(0,3,'AC',10,ink));
  // Kitchen, washer, double-bowl sink, hob, counter return and fridge
  s+=fixture('run',E-63,-L+87,62,L-KE-93,'#9facac','#748486',1.4)+fixture('return',W+83,-KE-64,E-W-146,58,'#9facac','#748486',1.4);
  s+=fixture('fridge',W+17,-KE-70,61,63,'#fcfaf4',edge,1.8,5)+seg(W+20,-KE-63,W+75,-KE-63,edge,2);
@@ -301,11 +348,15 @@ function buildBase(grid=true,model=null){
  s+=fixture('sink',E-57,-339,47,90,'#c7d1d0','#647977',1.5,4);
  for(const y of [-334,-291])s+=box(E-53,y,38,36,'#dce4e2','#849393',1,4)+dot(E-31,y+17,3,'#7f9492');
  s+=fixture('hob',E-55,-232,45,80,'#313e3e','none',0,5)+dot(E-32,-211,13,'#475859','#829090',1.2)+dot(E-32,-172,12,'#475859','#829090',1.2);
- // Indicative wet room fixtures
- s+=fixture('vanity',4,-L-57,F-8,49,'#b9cec8','#8eaba9',1.6,3)+box(26,-L-51,58,36,'#fafdfa','#869e99',1.6,13)+dot(55,-L-34,2.6,rim);
- s+=fixture('tub',5,-EN+6,F-10,62,'#f5f8f6',rim,1.6,6)+box(13,-EN+12,F-26,49,'#d5e6e3',rim,1.2,19)+dot(27,-EN+36,3,rim);
- s+=fixture('basin',10,-669,58,43,'#b9cec8',rim,1.4,4)+oval(39,-647,22,14,paper,rim);
- for(let j of [-600,-625]){const a=j===-600?1:-1;s+=group(124,j, a===1?0:180,box(-20,0,40,18,paper,rim,1.5,3)+box(-18,18,36,46,paper,rim,1.4,16))}
+ // Separate wet rooms. The built-in vanity faces the shared WC.
+ s+=fixture('vanity',65,-L-58,F-67,47,'#faf6ec','#8eaba9',1.6,3)+oval(110,-L-35,26,17,'#ead6bb',rim)+dot(110,-L-32,2.6,rim);
+ s+=fixture('tub',4,-EN+3,F-8,65,'#f6ebd9',rim,1.6,10)+box(11,-EN+10,F-22,51,'#d5e6e3',rim,1.2,22)+dot(137,-EN+36,3,rim);
+ s+=fixture('basin',19,-J-54,61,46,'#f9eddd',rim,1.4,12)+oval(49,-J-31,22,14,paper,rim);
+ for(const [key,j,a] of [['commonWC',-J+8,1],['mainWC',-J-8,-1]]){
+  s+=fixture(key,101,a===1?j:j-69,42,69,'none');
+  s+=group(122,j,a===1?0:180,box(-20,0,40,18,'#faf2e8',rim,1.5,3)+box(-18,18,36,50,paper,rim,1.4,16)+oval(0,44,13,17,'#eceee9',rim));
+ }
+ for(const [x,y] of [[15,-479],[146,-824]])s+=dot(x,y,9,paper,rim,1.5)+dot(x,y,3,rim);
  return s
 }
 
@@ -320,7 +371,7 @@ function piece(id,p,chosen=false){
    for(const k of [0,1])s+=box(x+13+k*(w-25)/2,y+26,(w-28)/2,d-30,small?'#be9f81':'#646668','#393b3a',1.3,5);
    if(p[2]===0&&!small)s+=group(x+38,y+30,12,box(-15,-12,30,24,'#dfc7a6','none',0,5))+group(x+132,y+30,-12,box(-17,-12,34,24,'#adc5b8','none',0,5));
  }else if(kind==='bed'){
-   s+=base(textile,'#8a8782',6)+box(x,y,w,10,elm,edge,1.4,2)+box(x+3,y+60,w-6,d-65,id==='single'?'#c4b39c':'#96aea6','none',0,6)+box(x+3,y+59,w-6,16,'#e6ddd0','none',0,3);
+   s+=base(textile,'#8a8782',6)+box(x,y,w,10,id==='mainBed'?elm:id==='single'?'#426d83':'#1b6d70',edge,1.4,2)+box(x+3,y+60,w-6,d-65,id==='single'?'#d6c1b2':id==='mainBed'?'#88a6bb':'#9dbdb6','none',0,6)+box(x+3,y+59,w-6,16,'#e6ddd0','none',0,3);
    const n=w>125?2:1;for(let j=0;j<n;j++)s+=box(x+9+j*(w-12)/n,y+16,(w-12)/n-6,36,'#ffffff','#cfcbc1',1.5,6);
  }else if(kind==='chair')s+=base('#5a544d','#403b37',8)+box(x+3,y+2,w-6,8,'#353532','none',0,4);
  else if(kind==='table')s+=base('#514c45','#373734',20)+box(x+4,y+4,w-8,d-8,'none','#887d6e',1.4,19)+box(x+11,-23,29,45,'#b79b72','none',0,3);
@@ -345,10 +396,17 @@ function route(){
  s+=dot(-70,-378,5.5,teal)+dot(-70,-558,5.5,teal);
  return s
 }
-function names(){
- return tag(-119,-838,'Main bedroom',19,162)+tag(-263,-412,'Bedroom 2',19,129)+tag(-196,-266,'Bedroom 3',19,130)+tag(80,-733,'En suite',17,91)+tag(49,-529,'Shared bath',15,103)+
- tag(417,-283,'Kitchen',19,95)+tag(85,-350,'Dining',18,83)+tag(111,169,'Living',21,88)+tag(-B-A/2,165,'Balcony',18,96,-90)+
- txt(-39,-466,'Hall',15,'#476a60')
+function names(interactive=false){
+ const name=(id,x,y,label,size,w,rot=0,scale=1.46)=>{
+  if(!interactive)return tag(x,y,label,size,w,rot);
+  return group(x,y,rot,'<title>Zoom to '+label+'</title><g class="zoomName" style="--label-scale:'+scale+'">'+
+    box(-w/2,-size*.82,w,size*1.64,paper,'#d2ded9',1,7)+txt(0,size*.34,label,size,ink,700)+'</g>',
+    'data-room-focus="'+id+'" role="button" tabindex="0" aria-label="Zoom to '+label+'"');
+ };
+ return name(5,-125,-810,'Main bedroom',19,159,0,1.21)+name(6,-310,-459,'Bedroom 2',19,129)+
+ name(7,-208,-142,'Bedroom 3',19,130)+name(8,80,-750,'En suite',17,95,0,1.48)+name(8,77,-534,'Shared bath',15,109,0,1.34)+
+ name(4,440,116,'Entrance',19,108)+name(2,412,-283,'Kitchen',19,95)+name(2,79,-340,'Dining',18,83,0,1.37)+
+ name(1,111,169,'Living',21,88)+name(1,-B-A/2,165,'Balcony',18,96,-90)+txt(-44,-466,'Hall',15,'#476a60')
 }
 function dimensions(){
  let s=dimension(0,-L+38,W,0,metres(W))+dimension(-B,T+52,W+B,0,metres(W+B))+dimension(-B-A-55,T,T,-90,metres(T))+dimension(E+55,T,T+L,-90,metres(T+L));
@@ -364,14 +422,14 @@ function makePreset(index){
 function render(v){
  let s=buildBase(v.grid);
  for(const id of ['rug',...ids.filter(id=>id!=='rug')])if(v.loc[id])s+=piece(id,v.loc[id],v.selected===id);
- let labels=(v.labels?names():'')+(v.route?route():'')+(v.dims?dimensions():'');
+ let labels=(v.labels?names(v.interactive):'')+(v.route?route():'')+(v.dims?dimensions():'');
  return s+'<g pointer-events="none">'+labels+'</g>'
 }
 function svg(v){
  const body=render({...v,selected:''});
  return '<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1390" viewBox="'+bounds.join(' ')+'"><title>Pearl Garden · '+titles[v.preset]+' · Estimated dimensions</title>'+
  box(...bounds,paper)+body+
- group(223,-809,0,txt(168,0,'PEARL GARDEN',27,ink)+txt(168,38,titles[v.preset],24,teal)+seg(23,64,314,64,rule,1.8)+txt(168,108,'Revision 02   /   Estimates',18,accent)+txt(168,147,'Pale walls are provisional',17,light,500)+txt(168,180,v.route?'Arrows show the route':'Verify before ordering',17,light,500))+
+ group(223,-809,0,txt(168,0,'PEARL GARDEN',27,ink)+txt(168,38,titles[v.preset],24,teal)+seg(23,64,314,64,rule,1.8)+txt(168,108,'Revision 03   /   Estimates',18,accent)+txt(168,147,'Pale walls are provisional',17,light,500)+txt(168,180,v.route?'Arrows show the route':'Verify before ordering',17,light,500))+
  group(-468,374,0,seg(0,0,100,0,ink,4)+seg(0,-7,0,7,ink,2)+seg(100,-7,100,7,ink,2)+txt(50,-16,'1 m',17,ink))+'</svg>'
 }
 
@@ -388,8 +446,9 @@ function bbox(id,p){
  return [p[0]-w/2,p[1]-d/2,p[0]+w/2,p[1]+d/2]
 }
 function crosses(a,b,gap=0){return a[0]<b[2]+gap&&a[2]>b[0]-gap&&a[1]<b[3]+gap&&a[3]>b[1]-gap}
-const fixed=[[-165,T-47,65,T],[-344,-P-57,-221,-P-4],[-176,-60,-70,-13],[-69,-208,-12,-13]];
-const access=[[W-DL-3,D-DL,W,D+2],[W-42,-K1,W,-K2],[-B,84,-B+33,T-80],[-112,-P,-22,-P+96],[-C-93,-431,-C,-335],[-115,-M-96,-19,-M],[0,-L,54,-P]];
+const fittings=structure().fixtures;
+const fixed=Object.values(fittings).map(([x,y,w,d])=>[x,y,x+w,y+d]);
+const access=[[W-DL-3,D-DL-SL,W,D+2],[W-42,-K1,W,-K2],[-B,84,-B+33,T-80],[-112,-P,-22,-P+96],[-C-93,-431,-C,-335],[-115,-M-96,-19,-M],[-71,-788,-9,-704],[0,-L,54,-P]];
 function inside(id,p){
  const b=bbox(id,p),[x,y,u,v]=b;
  const room=(i,j,k,l)=>x>=i&&y>=j&&u<=k&&v<=l;
@@ -411,7 +470,7 @@ function problem(){
 function remember(){stack.push({layouts:copy(layouts),index,current});if(stack.length>80)stack.shift()}
 const dirty=i=>JSON.stringify(layouts[i])!==JSON.stringify(makePreset(i));
 function paint(){
- let s=render(active());
+ let s=render({...active(),interactive:!measuring});
  if(measuring&&marks.length){
    const [a,b]=marks;
    if(b){
@@ -428,9 +487,9 @@ function panel(){
  document.querySelectorAll('[data-index]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.textContent=['Fixed only','Current','Proposed'][i]+(dirty(i)?' *':'')});
  $('headline').textContent=dirty(index)?'Your arrangement':titles[index];
  $('intro').textContent=dirty(index)?'Your edits are kept in this view. Save the layout before closing the page.':[
- 'From dining, Bedroom 3 is on the left and Bedroom 2 is straight ahead. Turn right for the shared bathroom and main bedroom.',
- 'The long sofa is beside the kitchen. The loveseat faces the TV unit. The outer entrance is unverified. Bedroom and bathroom details are estimates.',
- 'The sofa faces the TV from the teal wall. A bench frees up space by the kitchen. The beds illustrate possible sizes.'][index];
+ 'From dining, the single room is on the left. The twin room is straight ahead. Turn right for the shared bathroom and main bedroom.',
+ 'The entrance cabinets are on your right as you walk in. Bedroom 2 has two single beds. Bedroom 3 has one bed and a curved desk. The bath is in the en suite.',
+ 'The long sofa faces the TV. A bench takes its old spot. One bed in Bedroom 2 is set aside to make more room beside the desk.'][index];
  $('piece').innerHTML='<option value="">Select a piece…</option>'+ids.map(id=>'<option value="'+id+'">'+items[id].name+(loc()[id]?'':' · set aside')+'</option>').join('');
  $('piece').value=current;
  const item=items[current],p=loc()[current];
@@ -470,8 +529,8 @@ $('reset').onclick=()=>{remember();layouts[index]=makePreset(index);current='';r
 $('piece').onchange=e=>{current=e.target.value;measure(false);refresh()};
 document.querySelectorAll('[data-index]').forEach((b,i)=>b.onclick=()=>{index=i;current='';options.route=i===0;measure(false);info('');refresh()});
 for(const k in options)$(k).onchange=e=>{options[k]=e.target.checked;paint()};
-$('metrics').innerHTML=[['Picture wall to sofa wall',W],['TV wall to teal wall',T],['Balcony doors to sofa wall',W+B],['TV wall to dining window',L+T],['Kitchen slider',K1-K2]].map(([k,n])=>'<div><span>'+k+'</span><b>'+metres(n)+'</b></div>').join('');
-$('reference').textContent='The living area uses '+home.pitch*10+' mm between grout lines. Estimated lower ceiling height is '+metres(home.lowerCeiling)+'.';
+$('metrics').innerHTML=[['Picture wall to sofa wall',W],['TV wall to teal wall',T],['Balcony doors to sofa wall',W+B],['TV wall to dining window',L+T],['Kitchen slider',K1-K2],['Main bed to wardrobe',bbox('mainBed',items.mainBed.a)[1]-fittings.closetMain[1]-fittings.closetMain[3]],['Twin room centre aisle',bbox('twin',items.twin.a)[1]-bbox('second',items.second.a)[3]]].map(([k,n])=>'<div><span>'+k+'</span><b>'+metres(n)+'</b></div>').join('');
+$('reference').textContent='The living area uses '+home.pitch*10+' mm between grout lines. Estimated lower ceiling height is '+metres(home.lowerCeiling)+'. Bedroom gaps refer to the original furniture positions.';
 function measure(enabled){
  measuring=enabled;marks=[];$('measure').setAttribute('aria-pressed',enabled);drawing.classList.toggle('measuring',enabled);
  $('measureNote').hidden=!enabled;$('measureNote').textContent='Select a start point';paint()
@@ -483,7 +542,8 @@ function show(){
  view[1]=clamp(view[1],bounds[1]-view[3]*.4,bounds[1]+bounds[3]-view[3]*.6);
  drawing.setAttribute('viewBox',view.join(' '));drawing.classList.toggle('overview',view[3]>900);$('percent').textContent=Math.round(Math.max(bounds[2]/view[2],bounds[3]/view[3])*100)+'%'
 }
-function fit(n=0){view=[bounds,[-445,-126,1090,545],[-159,-517,800,580],[-505,-980,732,1012]][n].slice();$('focus').value=n;show()}
+const focusAreas=[bounds,[-445,-126,1090,545],[-159,-517,800,580],[-505,-980,732,1012],[145,-97,486,507],[-501,-974,701,391],[-502,-645,539,368],[-395,-358,459,382],[-159,-907,379,504]];
+function fit(n=0){view=focusAreas[n].slice();$('focus').value=n;show()}
 $('focus').onchange=e=>fit(+e.target.value);$('fit').onclick=()=>fit();
 function zoom(f,a){
  const [x,y,w,h]=view;const next=clamp(f,Math.max(155/w,175/h),Math.min(bounds[2]/w,bounds[3]/h));
@@ -513,9 +573,10 @@ drawing.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary||drag)return;
  const a=point(e);
  if(measuring){if(marks.length===2)marks=[];marks.push(a);$('measureNote').textContent='Select the end point';paint();return}
+ const label=e.target.closest('[data-room-focus]');
  const id=e.target.closest('[data-piece]')?.dataset.piece||'';
  drawing.setPointerCapture(e.pointerId);current=id;
- drag={pid:e.pointerId,id,a,p:loc()[id]?.slice(),view:view.slice(),matrix:drawing.getScreenCTM().inverse(),moved:false};
+ drag={pid:e.pointerId,id,a,label:label?.dataset.roomFocus,client:[e.clientX,e.clientY],p:loc()[id]?.slice(),view:view.slice(),matrix:drawing.getScreenCTM().inverse(),moved:false};
  drawing.classList.add('dragging');refresh()
 });
 drawing.addEventListener('pointermove',e=>{
@@ -535,14 +596,17 @@ drawing.addEventListener('pointermove',e=>{
   if(!inside(drag.id,q))return;
   if(!drag.moved){if(Math.hypot(x,y)<2)return;remember();drag.moved=true}
   loc()[drag.id]=q;paint();$('warning').textContent=problem()
- }else{view[0]=drag.view[0]-x;view[1]=drag.view[1]-y;show()}
+ }else{if(Math.hypot(e.clientX-drag.client[0],e.clientY-drag.client[1])>=5)drag.moved=true;view[0]=drag.view[0]-x;view[1]=drag.view[1]-y;show()}
 });
 function stop(e){
  touches2.delete(e.pointerId);
  if(touches2.size<2)pinch2=null;
- if(!drag||drag.pid!==e.pointerId)return;drag=null;drawing.classList.remove('dragging');panel()}
+ if(!drag||drag.pid!==e.pointerId)return;
+ if(e.type==='pointerup'&&drag.label&&!drag.moved)fit(+drag.label);
+ drag=null;drawing.classList.remove('dragging');panel()}
 for(const k of ['pointerup','pointercancel','lostpointercapture'])drawing.addEventListener(k,stop);
 document.addEventListener('keydown',e=>{
+ if(['Enter',' '].includes(e.key)&&e.target.dataset?.roomFocus){e.preventDefault();fit(+e.target.dataset.roomFocus);return}
  if(e.key==='Escape'){measure(false);current='';refresh();return}
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click();return}
@@ -556,9 +620,14 @@ function download(name,type,payload){
 }
 function documentData(){return {project:'pearl-garden-plan',revision:home.revision,index,layouts}}
 function readDocument(j){
- if(!j||j.project!=='pearl-garden-plan'||j.revision!==home.revision||![0,1,2].includes(j.index)||!Array.isArray(j.layouts)||j.layouts.length!==3)throw Error('version');
- return j.layouts.map(row=>Object.fromEntries(ids.map(k=>{
+ if(!j||j.project!=='pearl-garden-plan'||![2,home.revision].includes(j.revision)||![0,1,2].includes(j.index)||!Array.isArray(j.layouts)||j.layouts.length!==3)throw Error('version');
+ return j.layouts.map((row,i)=>Object.fromEntries(ids.map(k=>{
   const p=row[k];
+  if(j.revision===2){
+   if(k==='second')return [k,makePreset(i)[k]];
+   // Keep old edits where possible. Reset incompatible bed footprints to the new arrangement.
+   if(['twin','mainBed','single','side'].includes(k)&&(!p||Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&!inside(k,p)))return [k,makePreset(i)[k]];
+  }
   if(p!==null&&(!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)||p[2]%90||Math.abs(p[2])>360||!inside(k,p)))throw Error('invalid furniture position');
   return [k,p]
  })))
@@ -568,16 +637,16 @@ $('export').onclick=()=>{const content=svg(active());download('pearl-garden-'+['
 $('open').onclick=()=>$('upload').click();
 $('upload').onchange=async()=>{
  const file=$('upload').files[0];if(!file)return;
- try{if(file.size>120000)throw Error('size');const j=JSON.parse(await file.text());const loaded=readDocument(j);remember();layouts=loaded;index=j.index;current='';options.route=index===0;fit();measure(false);refresh();info('Arrangements restored.')}
- catch{info('Choose a valid JSON layout saved by revision 02.')}
+ try{if(file.size>120000)throw Error('size');const j=JSON.parse(await file.text());const loaded=readDocument(j);remember();layouts=loaded;index=j.index;current='';options.route=index===0;fit();measure(false);refresh();info(j.revision===2?'Earlier layout restored. Check the beds against the updated built-ins.':'Arrangements restored.')}
+ catch{info('Choose a valid Pearl Garden layout saved by revision 02 or 03.')}
  finally{$('upload').value=''}
 };
 fit();refresh();
 
-const model={"revision":2,"groups":[["Floor","Floor edge",146,252],["Floor","Tile joint",152,252],["Floor","Pearl porcelain 3",2688,4032],["Floor","Pearl porcelain 1",2664,3996],["Floor","Pearl porcelain 0",2232,3348],["Floor","Pearl porcelain 2",2424,3636],["Floor","Pearl porcelain 4",2088,3132],["Floor","Kitchen ceramic",3648,5472],["Floor","Satin sage ceramic",2688,4032],["Floor","Warm stone",56,324],["Walls","Warm white plaster",988,1800],["Walls","Original petrol wall",24,36],["Cut","Estimated partition",519,828],["Cut","Section line",216,360],["Cut","Window line",168,252],["Cut","Balcony grille",168,252],["Cut","Linen laminate",132,972],["Cut","Sage door",132,972],["Plinth","Skirting",2151,12960],["Glazing","Linen laminate",392,2268],["Glazing","Black powder coat",6664,38556],["Sky","Service well daylight",392,2268],["Sky","Sky wash",4,6],["Sky","Hill 0",146,432],["Sky","Hill 1",146,432],["Sky","Hill 2",146,432],["Sky","Porcelain tower",648,972],["Sky","Distant shadow",648,972],["Doors","Linen laminate",2688,15552],["Doors","Warm white plaster",336,1944],["Doors","Polished nickel",2256,10800],["Doors","Sage door",2688,15552],["Doors","Black powder coat",448,2592],["Doors","Smoked slider",96,144],["Grilles","Balcony grille",4136,24048],["Grilles","Skirting",56,324],["Grilles","Black powder coat",1494,6696],["Curtains","Smoke linen",3206,17550],["Curtains","Cotton",3990,21762],["Curtains","Black powder coat",48,132],["Curtains","Brushed steel",144,396],["Decor","Glazed stoneware",224,1296],["Decor","Plaster crown",832,4896],["Decor","Charcoal",336,1944],["Decor","Warm white plaster",24,36],["Decor","Black powder coat",736,3024],["Decor","Linen laminate",960,4320],["Decor","Brushed steel",224,1296],["Decor","Indigo print",220,330],["Decor","Dusk",444,882],["Decor","Afternoon",4,6],["Decor","Mat board",648,2892],["Decor","Brick",184,384],["Decor","Ochre",228,558],["Decor","Marigold",136,312],["Decor","Viridian",176,480],["Decor","Olive ink",176,480],["Decor","Original petrol wall",176,480],["Media console","Espresso veneer",448,2592],["Media console","Black powder coat",56,324],["Media console","Charcoal",56,324],["Kitchen","Ivory wall tile",1288,7452],["Upper joinery","Ivory wall tile",12824,74196],["Kitchen","Charcoal",520,1944],["Kitchen","Champagne trim",112,648],["Kitchen","Linen laminate",616,3564],["Kitchen","Polished nickel",2360,13092],["Kitchen","Blue grey worktop",336,1944],["Kitchen","Brushed steel",872,4464],["Kitchen","Black glass hob",144,564],["Kitchen","Black powder coat",1088,5304],["Upper joinery","Champagne trim",1720,9540],["Upper joinery","Linen laminate",1176,6804],["Upper joinery","Polished nickel",1656,9324],["Upper joinery","Cabinet glass",72,108],["Upper joinery","Glazed stoneware",768,2772],["Upper joinery","Brushed steel",456,2700],["Upper joinery","Black powder coat",56,324],["Fridge","Fridge ivory enamel",456,2700],["Fridge","Champagne trim",96,552],["Fridge","Brushed steel",96,324],["Washer","Brushed steel",152,900],["Washer","Charcoal",168,660],["Washer","Black glass hob",128,372],["Washer","Polished nickel",200,540],["Closet","Champagne trim",56,324],["Closet","Ivory wardrobe",728,4212],["Closet","Polished nickel",672,3948],["Writing desk","Black glass hob",56,324],["Writing desk","Ivory wardrobe",112,648],["Writing desk","Polished nickel",192,1128],["Study","Linen laminate",888,3504],["Study","Ivory wardrobe",112,648],["Study","Charcoal",56,324],["Study","Brushed steel",112,648],["Bathrooms","Tile joint",240,360],["Bathrooms","Ivory wall tile",10752,62208],["Bathrooms","Bone china",5256,31620],["Bathrooms","Polished nickel",576,2208],["Bathrooms","Brushed steel",352,1560],["Bathrooms","Kitchen ceramic",594,3720],["Bathrooms","Glazed bath",1116,7044],["Upper joinery","Silvered glass",112,648],["Upper joinery","Downlight diffuser",112,648],["Bathrooms","Charcoal",160,456],["sofa","Espresso veneer",224,1296],["sofa","Graphite leather",4732,29148],["sofa","Champagne trim",504,2592],["love","Espresso veneer",224,1296],["love","Upholstery sand",1306,8328],["love","Espresso leather",3502,21468],["table","Dark dining glass",264,1044],["table","Black powder coat",852,3456],["chair1","Charcoal",1682,10080],["chair1","Oiled oak",192,528],["chair1","Black powder coat",416,1440],["rug","Loop pile",4128,9972],["rug","Sisal border",144,216],["rug","Warm jute",2576,4032],["coffee","Oiled oak",1002,6156],["coffee","Washed terracotta",56,324],["coffee","Cotton",112,648],["coffee","Moss",56,324],["coffee","Glazed stoneware",374,2040],["bench","Oiled oak",360,1728],["bench","Lichen",482,3072],["bench","Glazed stoneware",378,2040],["plant","Glazed stoneware",450,2148],["plant","Espresso veneer",80,228],["plant","Green 1",801,3936],["plant","Green 5",351,1248],["plant","Green 3",243,864],["plant","Green 2",216,768],["plant","Green 0",378,1344],["plant","Green 4",135,480],["lamp","Soft brass",224,816],["lamp","Habutai",360,1608],["lamp","Filament",144,768],["Sofa styling","Ecru cotton",1335,8016],["Sofa styling","Washed terracotta",1329,8016],["Sofa styling","Lichen",1332,8016],["Table styling","Glazed stoneware",450,2328],["Table styling","Green 1",333,1728],["Table styling","Green 2",135,480],["Table styling","Green 4",135,480],["Table styling","Green 0",162,576],["Table styling","Green 3",162,576],["Table styling","Green 5",135,480],["Table styling","Oiled oak",380,2040],["Table styling","Burnt sienna",540,2916],["Media styling","Black powder coat",340,1428],["Media styling","Black glass hob",56,324],["Media styling","Glazed stoneware",450,2328],["Media styling","Speckled stoneware",450,2328],["Media styling","Washed terracotta",56,324],["Media styling","Cotton",112,648],["Media styling","Moss",56,324],["mainBed","Espresso veneer",152,900],["mainBed","Oat boucle",998,6144],["mainBed","Washed percale",2643,16716],["mainBed","Olive linen",1119,6888],["twin","Espresso veneer",152,900],["twin","Oat boucle",1002,6144],["twin","Washed percale",1869,11916],["twin","Sand linen",1120,6888],["single","Espresso veneer",152,900],["single","Oat boucle",1006,6144],["single","Washed percale",1869,11916],["single","Lichen",1120,6888],["side","Oiled oak",344,1548],["side","Polished nickel",192,1128],["side","Soft brass",216,792],["side","Habutai",228,900],["Ceiling","Ceiling white",450,984],["Ceiling","Plaster crown",14520,56784],["Ceiling","Polished nickel",3024,11844],["Ceiling","Charcoal",1680,4788],["Ceiling","Downlight diffuser",2512,7776],["Ceiling","Black powder coat",1536,4968],["Ceiling","Soft brass",80,228],["Ceiling","Filament",1320,7200]],"mats":{"Warm white plaster":["edeae2",0.81,0,0],"Plaster crown":["faf8f1",0.65,0,0],"Ceiling white":["f5f4f0",0.83,0,0],"Original petrol wall":["183d43",0.61,0,0],"Tile joint":["938979",0.78,0,0],"Skirting":["a19381",0.35,0,0],"Pearl porcelain 0":["c9bfaf",0.142,0,0],"Pearl porcelain 1":["cac1b2",0.142,0,0],"Pearl porcelain 2":["c8bfb0",0.142,0,0],"Pearl porcelain 3":["c8bfb1",0.142,0,0],"Pearl porcelain 4":["c7beaf",0.142,0,0],"Kitchen ceramic":["ded8c9",0.28,0.01,0],"Ivory wall tile":["e5e1d8",0.33,0.01,0],"Polished nickel":["b2b2ac",0.24,0.86,0],"Brushed steel":["92999c",0.34,0.8,0],"Black powder coat":["1a1a18",0.37,0.26,0],"Balcony grille":["566260",0.35,0.42,0],"Sage door":["9e9f92",0.37,0.02,0],"Charcoal":["292829",0.51,0,0],"Soft brass":["b99760",0.31,0.76,0],"Smoke linen":["726d69",0.91,0,0],"Cotton":["e4dccb",0.89,0,0],"Espresso veneer":["3b322d",0.37,0,0],"Oiled oak":["b68757",0.38,0,0],"Upholstery sand":["af9c84",0.84,0,0],"Graphite leather":["2b2628",0.45,0.015,0],"Espresso leather":["352727",0.41,0.02,0],"Glazed stoneware":["e5dcc9",0.29,0,0],"Habutai":["f6e6c7",0.73,0,1],"Filament":["fff8e6",0.35,0,1],"Downlight diffuser":["fffbf1",0.37,0,1],"Warm stone":["a18f78",0.43,0,0],"Cabinet glass":["89a695",0.18,0.23,0,0.36],"Smoked slider":["608582",0.18,0.23,0,0.115],"Service well daylight":["fdf8e7",0.68,0,1],"Linen laminate":["eae5da",0.37,0,0],"Champagne trim":["ab9986",0.39,0.2,0],"Blue grey worktop":["687379",0.3,0,0],"Black glass hob":["141718",0.16,0.23,0],"Dark dining glass":["3b3330",0.095,0.33,0],"Satin sage ceramic":["c4d0ca",0.36,0,0],"Floor edge":["b1a798",0.58,0,0],"Section line":["234d4b",0.8,0,0],"Estimated partition":["789592",0.75,0,0],"Window line":["c5dedc",0.47,0,0],"Fridge ivory enamel":["e4d8c6",0.335,0.09,0],"Ivory wardrobe":["ddd6c1",0.39,0,0],"Bone china":["f4efe2",0.212,0.024,0],"Glazed bath":["fffdf5",0.191,0.055,0],"Silvered glass":["ababaa",0.093,0.89,0],"Washed terracotta":["ab593f",0.89,0,0],"Ecru cotton":["f3e8d3",0.86,0,0],"Lichen":["79917b",0.85,0,0],"Loop pile":["c4ac8a",0.99,0,0],"Sisal border":["8e7457",0.94,0,0],"Speckled stoneware":["b39675",0.59,0,0],"Moss":["455e53",0.66,0,0],"Burnt sienna":["93452c",0.64,0,0],"Green 0":["28462e",0.48,0,0],"Green 1":["355336",0.48,0,0],"Green 2":["5d783d",0.48,0,0],"Green 3":["637738",0.48,0,0],"Green 4":["334e27",0.48,0,0],"Green 5":["688552",0.48,0,0],"Warm jute":["b89970",0.93,0,0],"Oat boucle":["bdab91",0.93,0,0],"Washed percale":["f3ede0",0.88,0,0],"Olive linen":["7d8872",0.86,0,0],"Sand linen":["c1ac93",0.84,0,0],"Indigo print":["1c3048",0.55,0,0],"Dusk":["506883",0.55,0,0],"Afternoon":["9abec5",0.55,0,0],"Marigold":["f1b546",0.55,0,0],"Brick":["bf5d41",0.55,0,0],"Viridian":["3e7764",0.55,0,0],"Ochre":["ca8a41",0.55,0,0],"Mat board":["faf3df",0.55,0,0],"Olive ink":["869777",0.55,0,0],"Sky wash":["c1dfe8",0.55,0,1],"Hill 0":["a3bfc6",0.55,0,1],"Hill 1":["83a8a1",0.55,0,1],"Hill 2":["5b8978",0.55,0,1],"Porcelain tower":["e5e7df",0.55,0,1],"Distant shadow":["71888f",0.55,0,1]},"cams":{"Main":{"pos":[2.7100000381469727,-2.8299999237060547,1.4470000267028809],"direction":[-0.7056329846382141,0.7056328654289246,-0.06453230232000351],"lens":14.600000381469727},"Dining":{"pos":[0.43299999833106995,-2.4600000381469727,1.4210000038146973],"direction":[0.7175875306129456,0.6929662227630615,-0.06975662708282471],"lens":17.600000381469727},"Reverse":{"pos":[2.742000102996826,4.205999851226807,1.4800000190734863],"direction":[-0.7175872921943665,-0.6929664611816406,-0.06975662708282471],"lens":16.700000762939453},"Kitchen":{"pos":[3.450000047683716,4.169000148773193,1.5180000066757202],"direction":[0.5679944157600403,-0.811180055141449,-0.13917334377765656],"lens":15.149999618530273},"Teal":{"pos":[2.734999895095825,-2.7200000286102295,1.3650000095367432],"direction":[-0.9129889011383057,0.40648895502090454,-0.03489937633275986],"lens":21},"MainBed":{"pos":[-0.44999998807907104,6.438000202178955,1.440000057220459],"direction":[-0.8525200486183167,0.5087728500366211,-0.11983206123113632],"lens":17.799999237060547},"Bed2":{"pos":[-1.4800000190734863,3.7899999618530273,1.409999966621399],"direction":[-0.894097626209259,0.4214242696762085,-0.15162785351276398],"lens":15.600000381469727},"Bed3":{"pos":[-3.2100000381469727,2.8320000171661377,1.3539999723434448],"direction":[0.8784832954406738,-0.4715125560760498,-0.0770912617444992],"lens":15.800000190734863},"Shared":{"pos":[-0.1340000033378601,5.578000068664551,1.406000018119812],"direction":[0.9224230051040649,-0.3295934796333313,-0.20125602185726166],"lens":13.600000381469727},"Ensuite":{"pos":[-0.11800000071525574,7.486000061035156,1.4670000076293945],"direction":[0.9172664284706116,-0.27782225608825684,-0.2853718101978302],"lens":13.399999618530273},"Balcony":{"pos":[-2.940000057220459,-0.33000001311302185,1.4600000381469727],"direction":[0.4895928204059601,-0.8671602010726929,-0.0912800207734108],"lens":16},"Passage":{"pos":[1.194000005722046,3.9820001125335693,1.4229999780654907],"direction":[-0.9916413426399231,-0.02586532011628151,-0.1264059841632843],"lens":15}},"source":"25e3fb6c97cf5b4d4590066e8bfc2829b379e134a015abf1e8c30ac8c73c2add","bytes":3570896,"cut":0.955,"geometry":"68edb6050263b53c301e24c2b1b76f2964b6cf20c3bed49a6f4061a5c506ce73"};
+const model={"revision":3,"groups":[["Floor","Floor edge",186,324],["Floor","Tile joint",192,324],["Floor","Pearl porcelain 3",2760,4140],["Floor","Pearl porcelain 1",2760,4140],["Floor","Pearl porcelain 0",2328,3492],["Floor","Pearl porcelain 2",2472,3708],["Floor","Pearl porcelain 4",2160,3240],["Floor","Kitchen ceramic",5040,7560],["Floor","Grey mosaic",2160,3240],["Floor","Sandstone mosaic",1512,2268],["Floor","Landing ceramic",6240,9360],["Floor","Warm stone",56,324],["Walls","Warm white plaster",1006,1836],["Walls","Original petrol wall",24,36],["Cut","Estimated partition",537,864],["Cut","Section line",216,360],["Cut","Window line",168,252],["Cut","Balcony grille",168,252],["Cut","Linen laminate",132,972],["Cut","Plaster crown",226,1296],["Cut","Sage door",68,360],["Cut","Pebble lacquer",56,324],["Cut","Ivory wardrobe",56,324],["Cut","Maple veneer",56,324],["Cut","Dark shoe cabinet",112,648],["Cut","White enamel bars",168,972],["Plinth","Skirting",2188,13284],["Glazing","Linen laminate",392,2268],["Glazing","Black powder coat",6440,37260],["Sky","Service well daylight",392,2268],["Sky","Warm white plaster",72,108],["Sky","Kitchen ceramic",46,72],["Sky","Ceiling white",46,72],["Sky","Sky wash",4,6],["Sky","Hill 0",146,432],["Sky","Hill 1",146,432],["Sky","Hill 2",146,432],["Sky","Porcelain tower",648,972],["Sky","Distant shadow",648,972],["Doors","Linen laminate",2688,15552],["Doors","Warm white plaster",336,1944],["Doors","Polished nickel",1504,7200],["Doors","Sage door",1680,9720],["Doors","Plaster crown",225,1296],["Doors","Cream folding panel",450,2592],["Doors","Black powder coat",448,2592],["Doors","Smoked slider",96,144],["Grilles","Balcony grille",4136,24048],["Grilles","Skirting",56,324],["Grilles","Black powder coat",1494,6696],["Grilles","White enamel bars",16218,94284],["Curtains","Smoke linen",4494,24570],["Curtains","Cotton",2702,14742],["Curtains","Black powder coat",48,132],["Curtains","Brushed steel",144,396],["Decor","Glazed stoneware",376,2196],["Decor","Plaster crown",880,5172],["Decor","Charcoal",336,1944],["Decor","Warm white plaster",24,36],["Decor","Black powder coat",992,4236],["Decor","Linen laminate",960,4320],["Decor","Brushed steel",224,1296],["Decor","Champagne trim",696,4068],["Decor","Black glass hob",56,324],["Decor","Dark shoe cabinet",241,1332],["Decor","Ivory wardrobe",224,1296],["Decor","Pebble lacquer",280,1620],["Decor","Maple veneer",152,900],["Decor","Silvered glass",44,324],["Decor","Indigo print",220,330],["Decor","Dusk",444,882],["Decor","Afternoon",4,6],["Decor","Mat board",644,2886],["Decor","Brick",184,384],["Decor","Ochre",232,564],["Decor","Marigold",136,312],["Decor","Viridian",176,480],["Decor","Olive ink",176,480],["Decor","Original petrol wall",176,480],["Main air","Plaster crown",152,900],["Main air","Charcoal",56,324],["Main air","Linen laminate",241,1080],["Main air","Brushed steel",56,324],["Media console","Espresso veneer",448,2592],["Media console","Black powder coat",56,324],["Media console","Charcoal",56,324],["Kitchen","Ivory wall tile",1288,7452],["Upper joinery","Ivory wall tile",8792,50868],["Kitchen","Charcoal",520,1944],["Kitchen","Champagne trim",224,1296],["Kitchen","Linen laminate",672,3888],["Kitchen","Polished nickel",2360,13092],["Kitchen","Blue grey worktop",336,1944],["Kitchen","Brushed steel",872,4464],["Kitchen","Black glass hob",144,564],["Kitchen","Black powder coat",1088,5304],["Upper joinery","Champagne trim",1608,8892],["Upper joinery","Linen laminate",2856,15432],["Upper joinery","Polished nickel",1912,9708],["Upper joinery","Cabinet glass",48,72],["Upper joinery","Glazed stoneware",768,2772],["Upper joinery","Brushed steel",440,1740],["Upper joinery","Black powder coat",1120,5856],["Kitchen","Cabinet glass",24,36],["Fridge","Fridge ivory enamel",456,2700],["Fridge","Champagne trim",96,552],["Fridge","Brushed steel",96,324],["Washer","Brushed steel",152,900],["Washer","Charcoal",168,660],["Washer","Black glass hob",128,372],["Washer","Polished nickel",200,540],["Closet","Champagne trim",176,288],["Closet","Pebble lacquer",560,3240],["Closet","Polished nickel",768,4512],["Twin closet","Champagne trim",152,288],["Twin closet","Ivory wardrobe",888,4932],["Twin closet","Polished nickel",672,3948],["Main closet","Champagne trim",176,360],["Main closet","Maple veneer",672,3888],["Main closet","Polished nickel",960,5640],["Entry storage","Dark shoe cabinet",848,4248],["Entry storage","Polished nickel",960,5640],["Shoe cabinet","Dark shoe cabinet",3216,18288],["Shoe cabinet","Polished nickel",384,2256],["Shoe cabinet","Charcoal",224,1296],["Ceiling","Ceiling white",474,1020],["Ceiling","White enamel bars",56,324],["Ceiling","Downlight diffuser",2568,8424],["Ceiling","Plaster crown",17964,84000],["Ceiling","Polished nickel",2736,10716],["Ceiling","Charcoal",1520,4332],["Ceiling","Black powder coat",1536,4968],["Ceiling","Soft brass",80,228],["Ceiling","Filament",1320,7200],["Writing desk","Black glass hob",56,324],["Writing desk","Ivory wardrobe",168,972],["Writing desk","Polished nickel",96,264],["Centre table","Black glass hob",56,324],["Centre table","Ivory wardrobe",224,1296],["Centre table","Polished nickel",96,264],["Study","Pebble lacquer",1128,4764],["Headwall","Maple veneer",392,2268],["Headwall","Ivory damask",56,324],["Headwall","Plaster crown",750,4140],["Upper joinery","Plaster crown",806,4464],["Headwall","Honey trim",1120,5796],["Upper joinery","Honey trim",112,648],["Upper joinery","Downlight diffuser",416,1176],["Upper joinery","Maple veneer",569,2556],["Headwall","Upholstery sand",556,2556],["Headwall","Polished nickel",576,3072],["Bathrooms","Tile joint",96,144],["Bathrooms","Ivory wall tile",6888,39852],["Bathrooms","Bone china",4800,28464],["Bathrooms","Polished nickel",384,1308],["Bathrooms","Linen laminate",964,6144],["Bathrooms","Brushed steel",448,1680],["Bathrooms","Dark shoe cabinet",56,324],["Bathrooms","Espresso veneer",112,648],["Bathrooms","Glazed stoneware",964,6144],["Bathrooms","Silvered glass",304,1800],["Upper joinery","White enamel bars",112,648],["Upper joinery","Frosted glass",48,72],["Upper joinery","Ivory wardrobe",400,1776],["Upper joinery","Charcoal",224,648],["Upper joinery","Cream shower heater",312,1356],["Bathrooms","Charcoal",80,228],["Bathrooms","Pale rose ceramic",6720,38880],["Upper joinery","Pale rose ceramic",5040,29160],["Bathrooms","Copper pipe",96,552],["sofa","Espresso veneer",224,1296],["sofa","Graphite leather",4732,29148],["sofa","Champagne trim",504,2592],["love","Espresso veneer",224,1296],["love","Upholstery sand",1306,8328],["love","Espresso leather",3502,21468],["table","Dark dining glass",264,1044],["table","Black powder coat",852,3456],["chair1","Charcoal",1682,10080],["chair1","Oiled oak",192,528],["chair1","Black powder coat",416,1440],["rug","Loop pile",4128,9972],["rug","Sisal border",144,216],["rug","Warm jute",2576,4032],["coffee","Oiled oak",1002,6156],["coffee","Washed terracotta",56,324],["coffee","Cotton",112,648],["coffee","Moss",56,324],["coffee","Glazed stoneware",374,2040],["bench","Oiled oak",360,1728],["bench","Lichen",482,3072],["bench","Glazed stoneware",378,2040],["plant","Glazed stoneware",450,2148],["plant","Espresso veneer",80,228],["plant","Green 1",720,3648],["plant","Green 3",270,960],["plant","Green 0",270,960],["plant","Green 2",351,1248],["plant","Green 4",216,768],["plant","Green 5",297,1056],["lamp","Soft brass",224,816],["lamp","Habutai",360,1608],["lamp","Filament",144,768],["Sofa styling","Ecru cotton",1335,8016],["Sofa styling","Washed terracotta",1329,8016],["Sofa styling","Lichen",1332,8016],["Table styling","Glazed stoneware",450,2328],["Table styling","Green 1",360,1824],["Table styling","Green 4",108,384],["Table styling","Green 2",108,384],["Table styling","Green 5",162,576],["Table styling","Green 0",135,480],["Table styling","Green 3",189,672],["Table styling","Oiled oak",380,2040],["Table styling","Burnt sienna",540,2916],["Media styling","Glazed stoneware",450,2328],["Media styling","Speckled stoneware",450,2328],["Media styling","Washed terracotta",56,324],["Media styling","Cotton",112,648],["Media styling","Moss",56,324],["mainBed","Espresso veneer",152,900],["mainBed","Maple veneer",152,900],["mainBed","Washed percale",2161,13644],["mainBed","Bay blue linen",1602,9960],["twin","Espresso veneer",152,900],["twin","Ivory wardrobe",528,3096],["twin","Teal leather",1656,9960],["twin","Washed percale",1870,11916],["second","Espresso veneer",152,900],["second","Ivory wardrobe",528,3096],["second","Teal leather",1656,9960],["second","Washed percale",1870,11916],["single","Espresso veneer",152,900],["single","Pebble lacquer",528,3096],["single","Blue leather",536,3072],["single","Washed percale",1870,11916],["single","Sand linen",1120,6888],["side","Oiled oak",344,1548],["side","Polished nickel",192,1128],["side","Soft brass",216,792],["side","Habutai",228,900]],"mats":{"Warm white plaster":["edeae2",0.81,0,0],"Plaster crown":["faf8f1",0.65,0,0],"Ceiling white":["f5f4f0",0.83,0,0],"Original petrol wall":["183d43",0.61,0,0],"Tile joint":["938979",0.78,0,0],"Skirting":["a19381",0.35,0,0],"Pearl porcelain 0":["c9bfaf",0.142,0,0],"Pearl porcelain 1":["cac1b2",0.142,0,0],"Pearl porcelain 2":["c8bfb0",0.142,0,0],"Pearl porcelain 3":["c8bfb1",0.142,0,0],"Pearl porcelain 4":["c7beaf",0.142,0,0],"Kitchen ceramic":["ded8c9",0.28,0.01,0],"Ivory wall tile":["e5e1d8",0.33,0.01,0],"Polished nickel":["b2b2ac",0.24,0.86,0],"Brushed steel":["92999c",0.34,0.8,0],"Black powder coat":["1a1a18",0.37,0.26,0],"Balcony grille":["566260",0.35,0.42,0],"Sage door":["9e9f92",0.37,0.02,0],"Charcoal":["292829",0.51,0,0],"Soft brass":["b99760",0.31,0.76,0],"Smoke linen":["726d69",0.91,0,0],"Cotton":["e4dccb",0.89,0,0],"Espresso veneer":["3b322d",0.37,0,0],"Oiled oak":["b68757",0.38,0,0],"Upholstery sand":["af9c84",0.84,0,0],"Graphite leather":["2b2628",0.45,0.015,0],"Espresso leather":["352727",0.41,0.02,0],"Glazed stoneware":["e5dcc9",0.29,0,0],"Habutai":["f6e6c7",0.73,0,1],"Filament":["fff8e6",0.35,0,1],"Downlight diffuser":["fffbf1",0.37,0,1],"Warm stone":["a18f78",0.43,0,0],"Cabinet glass":["89a695",0.18,0.23,0,0.36],"Smoked slider":["608582",0.18,0.23,0,0.115],"Service well daylight":["fdf8e7",0.68,0,1],"Linen laminate":["eae5da",0.37,0,0],"Champagne trim":["ab9986",0.39,0.2,0],"Blue grey worktop":["687379",0.3,0,0],"Black glass hob":["141718",0.16,0.23,0],"Dark dining glass":["3b3330",0.095,0.33,0],"Satin sage ceramic":["c4d0ca",0.36,0,0],"Floor edge":["b1a798",0.58,0,0],"Grey mosaic":["a3a29b",0.52,0,0],"Sandstone mosaic":["c19f7f",0.61,0,0],"Landing ceramic":["c3b39f",0.61,0,0],"Section line":["234d4b",0.8,0,0],"Estimated partition":["789592",0.75,0,0],"Window line":["c5dedc",0.47,0,0],"Cream folding panel":["eadcc1",0.42,0,0],"Fridge ivory enamel":["e4d8c6",0.335,0.09,0],"Ivory wardrobe":["ddd6c1",0.39,0,0],"Maple veneer":["d8b898",0.39,0,0],"Honey trim":["b89572",0.42,0,0],"Pebble lacquer":["bbb9b5",0.37,0,0],"Dark shoe cabinet":["302828",0.37,0,0],"White enamel bars":["e2e1d3",0.38,0.23,0],"Ivory damask":["f1e3ce",0.61,0,0],"Teal leather":["17616b",0.45,0.03,0],"Blue leather":["45657e",0.48,0,0],"Silvered glass":["ababaa",0.093,0.89,0],"Bone china":["f0ddc1",0.264,0.016,0],"Pale rose ceramic":["e4d6cc",0.37,0,0],"Frosted glass":["a59a99",0.18,0.23,0,0.7],"Copper pipe":["574337",0.49,0.55,0],"Cream shower heater":["d6b785",0.39,0,0],"Washed terracotta":["ab593f",0.89,0,0],"Ecru cotton":["f3e8d3",0.86,0,0],"Lichen":["79917b",0.85,0,0],"Loop pile":["c4ac8a",0.99,0,0],"Sisal border":["8e7457",0.94,0,0],"Speckled stoneware":["b39675",0.59,0,0],"Moss":["455e53",0.66,0,0],"Burnt sienna":["93452c",0.64,0,0],"Green 0":["28462e",0.48,0,0],"Green 1":["355336",0.48,0,0],"Green 2":["5d783d",0.48,0,0],"Green 3":["637738",0.48,0,0],"Green 4":["334e27",0.48,0,0],"Green 5":["688552",0.48,0,0],"Warm jute":["b89970",0.93,0,0],"Oat boucle":["bdab91",0.93,0,0],"Washed percale":["f3ede0",0.88,0,0],"Olive linen":["7d8872",0.86,0,0],"Sand linen":["c1ac93",0.84,0,0],"Bay blue linen":["6187a7",0.85,0,0],"Indigo print":["1c3048",0.55,0,0],"Dusk":["506883",0.55,0,0],"Afternoon":["9abec5",0.55,0,0],"Marigold":["f1b546",0.55,0,0],"Brick":["bf5d41",0.55,0,0],"Viridian":["3e7764",0.55,0,0],"Ochre":["ca8a41",0.55,0,0],"Mat board":["faf3df",0.55,0,0],"Olive ink":["869777",0.55,0,0],"Sky wash":["c1dfe8",0.55,0,1],"Hill 0":["a3bfc6",0.55,0,1],"Hill 1":["83a8a1",0.55,0,1],"Hill 2":["5b8978",0.55,0,1],"Porcelain tower":["e5e7df",0.55,0,1],"Distant shadow":["71888f",0.55,0,1]},"cams":{"Main":{"pos":[2.7100000381469727,-2.8299999237060547,1.4470000267028809],"direction":[-0.7056329846382141,0.7056328654289246,-0.06453230232000351],"lens":14.600000381469727},"Dining":{"pos":[0.43299999833106995,-2.4600000381469727,1.4210000038146973],"direction":[0.7175875306129456,0.6929662227630615,-0.06975662708282471],"lens":17.600000381469727},"Reverse":{"pos":[2.742000102996826,4.205999851226807,1.4800000190734863],"direction":[-0.7175872921943665,-0.6929664611816406,-0.06975662708282471],"lens":16.700000762939453},"Kitchen":{"pos":[3.450000047683716,4.169000148773193,1.5180000066757202],"direction":[0.5679944157600403,-0.811180055141449,-0.13917334377765656],"lens":15.149999618530273},"Teal":{"pos":[2.734999895095825,-2.7200000286102295,1.3650000095367432],"direction":[-0.9129889011383057,0.40648895502090454,-0.03489937633275986],"lens":21},"MainBed":{"pos":[-0.7129999995231628,7.144999980926514,1.5089999437332153],"direction":[-0.9733880162239075,0.19759677350521088,-0.11606577038764954],"lens":15.699999809265137},"Bed2":{"pos":[-1.687999963760376,4.196000099182129,1.4140000343322754],"direction":[-0.9706857204437256,0.1914086937904358,-0.14536838233470917],"lens":15.600000381469727},"Bed3":{"pos":[-0.8059999942779541,2.2890000343322754,1.4429999589920044],"direction":[-0.9197017550468445,-0.3573528230190277,-0.16262739896774292],"lens":15.600000381469727},"Shared":{"pos":[0.03700000047683716,5.420000076293945,1.4539999961853027],"direction":[0.9656658172607422,0.04807601124048233,-0.2553003132343292],"lens":11.5},"Ensuite":{"pos":[0.03799999877810478,7.383999824523926,1.4630000591278076],"direction":[0.9544582962989807,0.1120518296957016,-0.27650266885757446],"lens":11.600000381469727},"Balcony":{"pos":[-2.940000057220459,-0.33000001311302185,1.4600000381469727],"direction":[0.4895928204059601,-0.8671602010726929,-0.0912800207734108],"lens":16},"Passage":{"pos":[1.194000005722046,3.9820001125335693,1.4229999780654907],"direction":[-0.9916413426399231,-0.02586532011628151,-0.1264059841632843],"lens":15},"Landing":{"pos":[5.160999774932861,-2.9489998817443848,1.4900000095367432],"direction":[-0.5615098476409912,0.8231307864189148,-0.08463113754987717],"lens":15.699999809265137},"Door":{"pos":[4.0920000076293945,-2.63700008392334,1.4700000286102295],"direction":[-0.9950553774833679,0.08608347922563553,-0.049541883170604706],"lens":17.399999618530273},"Headboard":{"pos":[-1.0750000476837158,8.58899974822998,1.4800000190734863],"direction":[-0.7024076581001282,-0.704827070236206,-0.0992080420255661],"lens":16.700000762939453},"TwinDesk":{"pos":[-4.039000034332275,4.51200008392334,1.4500000476837158],"direction":[0.9819672107696533,0.16123610734939575,-0.09870804101228714],"lens":16.700000762939453},"SingleDesk":{"pos":[-3.071000099182129,1.4589999914169312,1.465999960899353],"direction":[0.9760878086090088,-0.1745154708623886,-0.12960313260555267],"lens":17.100000381469727},"Shower":{"pos":[1.3799999952316284,5.604000091552734,1.4809999465942383],"direction":[-0.6387169361114502,-0.7443510293960571,-0.19489042460918427],"lens":12.100000381469727}},"source":"f5b896fd236ce5635985e5707e869cf5c9b3c265124393f609bf13b53681ef08","bytes":4701760,"cut":0.955,"geometry":"552f2426ebec015231bb2d8a8876db8a82f3adab39353f4c0b4b7eccf9f718cc"};
 const threeLibrary=()=>import('./vendor/three.module.min.js');
-const renderAsset=file=>'./assets/'+file+'?v=68edb6050263';
-async function compressedModel(){const r=await fetch('./assets/apartment.bin?v=68edb6050263');if(!r.ok)throw Error('Cannot open model');return r.arrayBuffer()}
+const renderAsset=file=>'./assets/'+file+'?v=552f2426ebec';
+async function compressedModel(){const r=await fetch('./assets/apartment.bin?v=552f2426ebec');if(!r.ok)throw Error('Cannot open model');return r.arrayBuffer()}
 // The model is z-up in metres. The 2D plan uses centimetres and has y increasing downwards.
 async function loadGeometry(){
  const packed=await compressedModel();
@@ -598,9 +667,9 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
  above.up.set(0,0,1);eye.up.set(0,0,1);
  const plane=new three.Plane(new V(0,0,1),0),ray=new three.Raycaster();
  const cut=new three.Plane(new V(0,0,-1),model.cut-.003),fittedCut=new three.Plane(new V(0,0,-1),1.093);
- const hiddenAbove=new Set(['Ceiling','Sky','Glazing','Curtains','Decor','Upper joinery']);
+ const hiddenAbove=new Set(['Ceiling','Sky','Glazing','Curtains','Decor','Upper joinery','Main air']);
  const moveWith={'Sofa styling':'sofa','Table styling':'table'};
- const clipping=g=>['Walls','Doors','Grilles'].includes(g)?cut:['Closet','Fridge','Kitchen','Bathrooms'].includes(g)?fittedCut:null;
+ const clipping=g=>['Walls','Doors','Grilles'].includes(g)?cut:['Closet','Fridge','Kitchen','Bathrooms','Main closet','Twin closet','Shoe cabinet','Entry storage','Headwall'].includes(g)?fittedCut:null;
  let lens=above,room='Overview',aspect=1,width=0,height=0,scale=1,heading=.34,elevation=1.034,panX=0,panY=0,yaw=0,pitch=0,move=false,prevMode,queued=false,disposed=false;
  const orbit=()=>lens===above;
  const studio=new three.HemisphereLight(0xfffbf4,0xfff3e8,1.69);
@@ -689,7 +758,7 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   }
  }
  // Contact shadows use the exact same footprint as the plan. Paint them once per change.
- const faces=structure().fixtures,walls=structure().walls;
+ const {fixtures:faces,walls}=structure();
  function shadowLayer(width,height){
   const c=document.createElement('canvas');c.width=width;c.height=height;
   const tex=new three.CanvasTexture(c);
@@ -720,9 +789,9 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   }
   ctx.restore();tex.needsUpdate=true
  }
- shaded(base,[[-B-A,0,B+A+W,T],[0,-L,W,L],[W,-L,E-W,L-KE],[-B3,-P,B3,P],[-B2,-N,B2,N-P],[0,-EN,F,EN-L],...walls.map(([x,y,a,b,w])=>[Math.min(x,a)-w/2,Math.min(y,b)-w/2,Math.abs(x-a)+w,Math.abs(y-b)+w])],[[52,.23,6,11],[19,.19,1,5]]);
+ shaded(base,[[-B-A,0,B+A+W,T],[0,-L,W,L],[W,-L,E-W,L-KE],[W+10,5-KE,G-W-10,T+KE-5],[-B3,-P,B3,P],[-B2,-N,B2,N-P],[0,-EN,F,EN-L],...walls.map(([x,y,a,b,w])=>[Math.min(x,a)-w/2,Math.min(y,b)-w/2,Math.abs(x-a)+w,Math.abs(y-b)+w])],[[52,.23,6,11],[19,.19,1,5]]);
  const permanent=walls.map(([x,y,a,b,w])=>[Math.min(x,a)-w/2,Math.min(y,b)-w/2,Math.abs(x-a)+w,Math.abs(y-b)+w]);
- for(const k of ['tv','desk2','desk3','wardrobe','run','return','fridge','washer','vanity','tub','basin'])permanent.push(faces[k]);
+ permanent.push(...Object.values(faces));
  // Clip the contact layer to the room outline to avoid dark rings outside the model.
  let last='';
  function shadows(){
@@ -738,11 +807,11 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   ctx.save();ctx.scale(ratio,ratio);ctx.translate(728,1196);
   ctx.globalCompositeOperation='destination-in';
   ctx.beginPath();
-  for(const s of [[-B-A,0,B+A+W,T],[0,-L,W,L],[W,-L,E-W,L-KE],[-B3,-P,B3,P],[-B2,-N,B2,N-P],[0,-EN,F,EN-L]])ctx.rect(...s);
+  for(const s of [[-B-A,0,B+A+W,T],[0,-L,W,L],[W,-L,E-W,L-KE],[W+10,5-KE,G-W-10,T+KE-5],[-B3,-P,B3,P],[-B2,-N,B2,N-P],[0,-EN,F,EN-L]])ctx.rect(...s);
   ctx.fill();ctx.restore()
  }
  const lid=new three.Group();scene.add(lid);
- for(const f of ['fridge','wardrobe']){
+ for(const f of ['fridge']){
   const [x,y,w,h]=faces[f];
   const a=new three.Mesh(new three.BoxGeometry(w/100,h/100,.022),new three.MeshStandardMaterial({color:f==='fridge'?0xe3d9ca:0xd6c4a6}));
   a.position.set((x+w*.5)/100,-(y+h*.5)/100,1.089);lid.add(a)
@@ -782,7 +851,7 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
  }
  function reflect(){
   groundReflections.visible=false;
-  if(orbit()||room==='Kitchen'||room==='Shared'||room==='Ensuite')return;
+  if(orbit()||room==='Kitchen'||room==='Shared'||room==='Ensuite'||room==='Shower'||room==='Landing')return;
   const h=Math.max(160,Math.min(450,Math.round(530/aspect))),w=Math.max(140,Math.min(920,Math.round(h*aspect)));
   reflection.setSize(w,h);uniforms.pixel.value.set(1/w,1/h);
   mirrored.copy(eye);mirrored.position.z*=-1;mirrored.up.set(0,0,-1);
@@ -795,12 +864,12 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
 
  const roomPins=$('roomPins');roomPins.replaceChildren();
  const pins=[
-  ['Main','Living',.67,-1.62],['Dining','Dining',1.42,3.24],['Kitchen','Kitchen',4.19,2.08],
-  ['MainBed','Main bedroom',-1.9,7.9],['Bed2','Bedroom 2',-2.76,4.26],['Bed3','Bedroom 3',-1.86,2.02],
+  ['Main','Living',.67,-1.62],['Landing','Entrance',4.26,-1.77],['Dining','Dining',1.42,3.24],['Kitchen','Kitchen',4.19,2.08],
+  ['MainBed','Main bedroom',-2.17,7.62],['Bed2','Bedroom 2',-2.76,4.26],['Bed3','Bedroom 3',-1.86,2.02],
   ['Shared','Shared bath',.76,5.32],['Ensuite','En suite',.77,7.47],['Balcony','Balcony',-2.89,-1.4]
  ].map(([id,label,x,y],i)=>{
   const btn=document.createElement('button');btn.textContent=label;btn.dataset.room=id;
-  btn.setAttribute('aria-label','Enter '+label);btn.classList.toggle('pending',i>=3&&i<8);
+  btn.setAttribute('aria-label','Enter '+label);btn.classList.toggle('pending',i>=4&&i<9);
   btn.onclick=()=>selectCamera(id);roomPins.appendChild(btn);return {btn,p:new V(x,y,.63)}
  });
  function labels(){
@@ -856,7 +925,7 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   }
   shadows();scene.updateMatrixWorld();request()
  }
- const outline=[[-4.7,9.44],[0,9.44],[1.73,8.66],[1.73,4.55],[5.55,4.55],[5.55,.59],[3.03,.59],[3.03,-3.35],[-3.43,-3.35],[-3.58,0],[-3.58,3.05],[-4.7,3.05]];
+ const outline=[[-B2-10,N+10],[0,N+10],[F+10,EN+10],[F+10,L+10],[E+10,L+10],[E+10,KE-5],[G,-T],[W+10,-T-10],[-B-A-6,-T-10],[-B3-10,0],[-B3-10,P-10],[-B2-10,P-10]].map(v=>v.map(n=>n/100));
  let viewHeight=14;
  function project(){
   if(!width||!height)return;
@@ -991,19 +1060,20 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   [.10,-3.00,2.82,4.32],[-2.14,-3.00,.48,-.13],
   [-3.22,-3.09,-2.55,-.13],[-2.72,-2.51,-1.95,-1.29],
   [3.17,1.47,4.71,4.27],[2.64,1.16,3.35,1.78],
-  [-1.13,3.28,.31,4.28],[-1.07,3.36,-.24,5.98],
-  [-4.32,3.31,-1.44,5.95],[-1.66,3.57,-.97,4.13],
+  [-1.03,3.28,.31,4.28],[-.97,3.36,-.24,5.98],
+  [-B2/100+.18,3.31,-1.33,5.95],[-1.66,3.57,-.87,4.13],
   [-3.22,.21,-.81,2.91],[-1.02,2.67,-.38,3.45],
-  [-1.02,5.77,-.39,6.48],[-4.32,6.35,-.23,9.19],
-  [-.44,5.28,.36,5.74],[.12,5.14,1.43,5.82],
-  [-.47,7.21,.42,7.74],[.12,6.84,1.46,7.79]
+  [-1.02,5.77,-.39,6.48],[-B2/100+.18,6.35,-.23,9.19],
+  [-.44,5.28,.36,5.74],[.12,4.76,1.48,6.17],
+  [-.47,7.17,.42,7.63],[.12,6.81,1.48,7.78],
+  [2.6,-2.86,3.49,-2.32],[3.16,-3.11,G/100-.14,-.11]
  ];
  function walk(k){
   if(orbit()||!show3())return;
   const angle=yaw+({w:0,s:Math.PI,a:-Math.PI/2,d:Math.PI/2})[k];
   const x=eye.position.x+.125*Math.sin(angle),y=eye.position.y+.125*Math.cos(angle);
   const within=paths.some(([x0,y0,x1,y1])=>x>x0&&x<x1&&y>y0&&y<y1);
-  const blocked=['wardrobe','tv','fridge','run','washer','desk2','desk3','vanity','tub','basin'].some(key=>{
+  const blocked=Object.keys(faces).some(key=>{
    const [u,v,w,d]=faces[key];return 100*x>u-5&&100*x<u+w+5&&-100*y>v-5&&-100*y<v+d+5
   });
   if(within&&!blocked){eye.position.set(x,y,eye.position.z);project()}
@@ -1044,14 +1114,15 @@ function installViews(){
   $('tip3').textContent=text;display('tip3',true);clearTimeout(timer3);timer3=setTimeout(()=>display('tip3',false),2600)
  }
  function updatePreview(){
-  const k=angle.value==='04'?'current':['fixed','current','proposed'][index];
+  const shared=['04','09','10','18'].includes(angle.value);
+  const k=shared||index===2&&['06','15'].includes(angle.value)?'current':['fixed','current','proposed'][index];
   const file=k+'-'+angle.value+'.webp',img=$('preview');
   if(img.dataset.key!==file){
    img.dataset.key=file;
    img.alt=titles[index]+' · '+angle.selectedOptions[0].textContent+' · 3D render';
    img.src=renderAsset(file)
   }
-  $('stillNote').textContent=angle.value==='04'?'Kitchen • All layouts':titles[index]+'  ·  '+(angle.selectedIndex+1)+' / '+angle.options.length;
+  $('stillNote').textContent=(shared?'All layouts':titles[index])+'  ·  '+(angle.selectedIndex+1)+' / '+angle.options.length;
   $('hint3').textContent=unavailable?'Live 3D is unavailable in this browser. These stills show the original arrangements. Try opening in Safari or Chrome.':'Blender render of the starting layout. Switch to Live 3D to see furniture edits.'
  }
  function cycle(delta){
@@ -1085,7 +1156,7 @@ function installViews(){
 
   $('help').textContent=plan?savedHelp:'Use Move furniture in the 3D overview to drag pieces. Changes appear in the 2D plan too. You can also use the arrow keys to move a selected piece by 5 cm.';
   if(real){
-   $('hint3').textContent=overview?(edit?'Drag furniture to reposition it. Drag empty space to orbit.':'Drag to orbit. Pinch to zoom. Use two fingers to pan. '+($('pins').checked?'Tap a room to enter.':'Choose a room above.')):'Drag to look around. Use the arrows or W A S D to walk. Doors and room details are approximate.';
+   $('hint3').textContent=overview?(edit?'Drag furniture to reposition it. Drag empty space to orbit.':'Drag to orbit. Pinch to zoom. Use two fingers to pan. '+($('pins').checked?'Tap a room to enter.':'Choose a room above.')):camera==='TwinDesk'?'Drag to look around. The desk and wardrobe may be on the other side of the door.':'Drag to look around. Use the arrows or W A S D to walk. Doors and room details are approximate.';
   }else if(!plan)updatePreview();
   if(real&&viewer){viewer.resize();viewer.sync()}
  }
@@ -1122,7 +1193,8 @@ function installViews(){
   if(preview){
    unavailable=false;preview=false;controls();load()
   }else{
-   angle.value=({Overview:'plan',Main:'01',Teal:'01',Dining:'02',Kitchen:'04'})[camera]||'plan';
+   angle.value=({Overview:'plan',Main:'01',Teal:'01',Door:'01',Dining:'02',Reverse:'02',Kitchen:'04',Landing:'13',
+    MainBed:'06',Bed2:'07',Bed3:'08',Shared:'09',Ensuite:'10',Headboard:'15',Shower:'18',TwinDesk:'07',SingleDesk:'08'})[camera]||'plan';
    preview=true;controls()
   }
  };

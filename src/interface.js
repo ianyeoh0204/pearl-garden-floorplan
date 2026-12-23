@@ -19,14 +19,15 @@ function installViews(){
   $('tip3').textContent=text;display('tip3',true);clearTimeout(timer3);timer3=setTimeout(()=>display('tip3',false),2600)
  }
  function updatePreview(){
-  const k=angle.value==='04'?'current':['fixed','current','proposed'][index];
+  const shared=['04','09','10','18'].includes(angle.value);
+  const k=shared||index===2&&['06','15'].includes(angle.value)?'current':['fixed','current','proposed'][index];
   const file=k+'-'+angle.value+'.webp',img=$('preview');
   if(img.dataset.key!==file){
    img.dataset.key=file;
    img.alt=titles[index]+' · '+angle.selectedOptions[0].textContent+' · 3D render';
    img.src=renderAsset(file)
   }
-  $('stillNote').textContent=angle.value==='04'?'Kitchen • All layouts':titles[index]+'  ·  '+(angle.selectedIndex+1)+' / '+angle.options.length;
+  $('stillNote').textContent=(shared?'All layouts':titles[index])+'  ·  '+(angle.selectedIndex+1)+' / '+angle.options.length;
   $('hint3').textContent=unavailable?'Live 3D is unavailable in this browser. These stills show the original arrangements. Try opening in Safari or Chrome.':'Blender render of the starting layout. Switch to Live 3D to see furniture edits.'
  }
  function cycle(delta){
@@ -60,7 +61,7 @@ function installViews(){
 
   $('help').textContent=plan?savedHelp:'Use Move furniture in the 3D overview to drag pieces. Changes appear in the 2D plan too. You can also use the arrow keys to move a selected piece by 5 cm.';
   if(real){
-   $('hint3').textContent=overview?(edit?'Drag furniture to reposition it. Drag empty space to orbit.':'Drag to orbit. Pinch to zoom. Use two fingers to pan. '+($('pins').checked?'Tap a room to enter.':'Choose a room above.')):'Drag to look around. Use the arrows or W A S D to walk. Doors and room details are approximate.';
+   $('hint3').textContent=overview?(edit?'Drag furniture to reposition it. Drag empty space to orbit.':'Drag to orbit. Pinch to zoom. Use two fingers to pan. '+($('pins').checked?'Tap a room to enter.':'Choose a room above.')):camera==='TwinDesk'?'Drag to look around. The desk and wardrobe may be on the other side of the door.':'Drag to look around. Use the arrows or W A S D to walk. Doors and room details are approximate.';
   }else if(!plan)updatePreview();
   if(real&&viewer){viewer.resize();viewer.sync()}
  }
@@ -97,7 +98,8 @@ function installViews(){
   if(preview){
    unavailable=false;preview=false;controls();load()
   }else{
-   angle.value=({Overview:'plan',Main:'01',Teal:'01',Dining:'02',Kitchen:'04'})[camera]||'plan';
+   angle.value=({Overview:'plan',Main:'01',Teal:'01',Door:'01',Dining:'02',Reverse:'02',Kitchen:'04',Landing:'13',
+    MainBed:'06',Bed2:'07',Bed3:'08',Shared:'09',Ensuite:'10',Headboard:'15',Shower:'18',TwinDesk:'07',SingleDesk:'08'})[camera]||'plan';
    preview=true;controls()
   }
  };

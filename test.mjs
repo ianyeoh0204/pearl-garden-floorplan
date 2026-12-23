@@ -28,7 +28,18 @@ assert(!inside('lamp',[-50,T-30,0]));
 assert(!inside('lamp',[-35,-80,0]));
 const doc=copy(documentData());doc.layouts[0].sofa=['x',90,0];assert.throws(()=>readDocument(doc));
 measure(true);marks=[[0,0],[300,400]];paint();assert($('measureNote').textContent.includes('5.00 m'));measure(false);
-for(let i=0;i<4;i++){fit(i);zoom(.8);zoom(1.25)}
+for(let i=0;i<focusAreas.length;i++){fit(i);zoom(.8);zoom(1.25)}
+assert(!inside('lamp',[-160,-507,0]));
+assert(!inside('lamp',[-325,-916,0]));
+assert(!inside('lamp',[-437,-460,0]));
+assert(!inside('lamp',[440,0,0]));
+assert.equal(makePreset(1).second[2],-90);
+assert.equal(makePreset(1).mainBed[2],180);
+assert.equal(makePreset(2).second,null);
+assert.equal(ids.filter(k=>items[k].kind==='bed'&&makePreset(1)[k]).length,4);
+const oldSave=copy(documentData());oldSave.revision=2;
+for(const row of oldSave.layouts)delete row.second;
+assert.deepEqual(readDocument(oldSave)[1].second,makePreset(1).second);
 for(const key in options){$(key).checked=!options[key];$(key).onchange({target:$(key)});assert.equal(options[key],$(key).checked)}
 $('save').onclick()
 `,ctx)
@@ -70,16 +81,17 @@ for(const [id,name,kind,w,d] of layout.furniture){
   assert(Math.abs(e[axis]+size*5)<12&&Math.abs(e[axis+3]-size*5)<12,name+' size')
  }
 }
-for(const [group,key] of Object.entries({'Media console':'tv',Closet:'wardrobe',Study:'desk2','Writing desk':'desk3',Washer:'washer',Fridge:'fridge'})){
+for(const [group,key] of Object.entries({'Media console':'tv',Closet:'wardrobe',Study:'desk3','Writing desk':'desk2','Centre table':'centreDesk','Entry storage':'entryCab','Shoe cabinet':'shoes','Main closet':'closetMain','Twin closet':'closet2',Washer:'washer',Fridge:'fridge'})){
  const [x,y,w,d]=structure.fixtures[key],e=extent[group]
  for(const [i,val] of [[0,x],[1,-y-d],[3,x+w],[4,-y]])assert(Math.abs(e[i]-val*10)<8,group)
 }
 assert.equal(structure.doors.length,6)
 assert.equal(structure.openings.length,8)
-assert.equal(Object.keys(pkg.cams).length,12)
+assert.equal(Object.keys(pkg.cams).length,18)
 for(const key of Object.keys(pkg.cams))assert(html.includes('value="'+key+'"'))
-for(const name of ['fixed','current','proposed'])for(const k of ['01','02','plan',...(name==='current'?['04']:[])]){
+for(const name of ['fixed','current','proposed'])for(const k of ['01','02','plan','07','08','13',...(name==='current'?['04','09','10','18']:[]),...(name!=='proposed'?['06','15']:[])]){
+ assert(html.includes('value="'+k+'"'));
  const f=read('assets/'+name+'-'+k+'.webp')
  assert.equal(f.toString('ascii',8,12),'WEBP')
 }
-console.log('3D mesh indices, heights, 18 pieces, fitted footprints, openings, 12 cameras and 10 renders passed.')
+console.log('3D mesh indices, heights, 19 pieces, fitted footprints, openings, 18 cameras and 26 renders passed.')

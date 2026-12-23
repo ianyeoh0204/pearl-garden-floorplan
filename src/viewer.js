@@ -18,9 +18,9 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
  above.up.set(0,0,1);eye.up.set(0,0,1);
  const plane=new three.Plane(new V(0,0,1),0),ray=new three.Raycaster();
  const cut=new three.Plane(new V(0,0,-1),model.cut-.003),fittedCut=new three.Plane(new V(0,0,-1),1.093);
- const hiddenAbove=new Set(['Ceiling','Sky','Glazing','Curtains','Decor','Upper joinery']);
+ const hiddenAbove=new Set(['Ceiling','Sky','Glazing','Curtains','Decor','Upper joinery','Main air']);
  const moveWith={'Sofa styling':'sofa','Table styling':'table'};
- const clipping=g=>['Walls','Doors','Grilles'].includes(g)?cut:['Closet','Fridge','Kitchen','Bathrooms'].includes(g)?fittedCut:null;
+ const clipping=g=>['Walls','Doors','Grilles'].includes(g)?cut:['Closet','Fridge','Kitchen','Bathrooms','Main closet','Twin closet','Shoe cabinet','Entry storage','Headwall'].includes(g)?fittedCut:null;
  let lens=above,room='Overview',aspect=1,width=0,height=0,scale=1,heading=.34,elevation=1.034,panX=0,panY=0,yaw=0,pitch=0,move=false,prevMode,queued=false,disposed=false;
  const orbit=()=>lens===above;
  const studio=new three.HemisphereLight(0xfffbf4,0xfff3e8,1.69);
@@ -109,7 +109,7 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   }
  }
  // Contact shadows use the exact same footprint as the plan. Paint them once per change.
- const faces=structure().fixtures,walls=structure().walls;
+ const {fixtures:faces,walls}=structure();
  function shadowLayer(width,height){
   const c=document.createElement('canvas');c.width=width;c.height=height;
   const tex=new three.CanvasTexture(c);
@@ -140,9 +140,9 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   }
   ctx.restore();tex.needsUpdate=true
  }
- shaded(base,[[-B-A,0,B+A+W,T],[0,-L,W,L],[W,-L,E-W,L-KE],[-B3,-P,B3,P],[-B2,-N,B2,N-P],[0,-EN,F,EN-L],...walls.map(([x,y,a,b,w])=>[Math.min(x,a)-w/2,Math.min(y,b)-w/2,Math.abs(x-a)+w,Math.abs(y-b)+w])],[[52,.23,6,11],[19,.19,1,5]]);
+ shaded(base,[[-B-A,0,B+A+W,T],[0,-L,W,L],[W,-L,E-W,L-KE],[W+10,5-KE,G-W-10,T+KE-5],[-B3,-P,B3,P],[-B2,-N,B2,N-P],[0,-EN,F,EN-L],...walls.map(([x,y,a,b,w])=>[Math.min(x,a)-w/2,Math.min(y,b)-w/2,Math.abs(x-a)+w,Math.abs(y-b)+w])],[[52,.23,6,11],[19,.19,1,5]]);
  const permanent=walls.map(([x,y,a,b,w])=>[Math.min(x,a)-w/2,Math.min(y,b)-w/2,Math.abs(x-a)+w,Math.abs(y-b)+w]);
- for(const k of ['tv','desk2','desk3','wardrobe','run','return','fridge','washer','vanity','tub','basin'])permanent.push(faces[k]);
+ permanent.push(...Object.values(faces));
  // Clip the contact layer to the room outline to avoid dark rings outside the model.
  let last='';
  function shadows(){
@@ -158,11 +158,11 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   ctx.save();ctx.scale(ratio,ratio);ctx.translate(728,1196);
   ctx.globalCompositeOperation='destination-in';
   ctx.beginPath();
-  for(const s of [[-B-A,0,B+A+W,T],[0,-L,W,L],[W,-L,E-W,L-KE],[-B3,-P,B3,P],[-B2,-N,B2,N-P],[0,-EN,F,EN-L]])ctx.rect(...s);
+  for(const s of [[-B-A,0,B+A+W,T],[0,-L,W,L],[W,-L,E-W,L-KE],[W+10,5-KE,G-W-10,T+KE-5],[-B3,-P,B3,P],[-B2,-N,B2,N-P],[0,-EN,F,EN-L]])ctx.rect(...s);
   ctx.fill();ctx.restore()
  }
  const lid=new three.Group();scene.add(lid);
- for(const f of ['fridge','wardrobe']){
+ for(const f of ['fridge']){
   const [x,y,w,h]=faces[f];
   const a=new three.Mesh(new three.BoxGeometry(w/100,h/100,.022),new three.MeshStandardMaterial({color:f==='fridge'?0xe3d9ca:0xd6c4a6}));
   a.position.set((x+w*.5)/100,-(y+h*.5)/100,1.089);lid.add(a)
@@ -202,7 +202,7 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
  }
  function reflect(){
   groundReflections.visible=false;
-  if(orbit()||room==='Kitchen'||room==='Shared'||room==='Ensuite')return;
+  if(orbit()||room==='Kitchen'||room==='Shared'||room==='Ensuite'||room==='Shower'||room==='Landing')return;
   const h=Math.max(160,Math.min(450,Math.round(530/aspect))),w=Math.max(140,Math.min(920,Math.round(h*aspect)));
   reflection.setSize(w,h);uniforms.pixel.value.set(1/w,1/h);
   mirrored.copy(eye);mirrored.position.z*=-1;mirrored.up.set(0,0,-1);
@@ -215,12 +215,12 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
 
  const roomPins=$('roomPins');roomPins.replaceChildren();
  const pins=[
-  ['Main','Living',.67,-1.62],['Dining','Dining',1.42,3.24],['Kitchen','Kitchen',4.19,2.08],
-  ['MainBed','Main bedroom',-1.9,7.9],['Bed2','Bedroom 2',-2.76,4.26],['Bed3','Bedroom 3',-1.86,2.02],
+  ['Main','Living',.67,-1.62],['Landing','Entrance',4.26,-1.77],['Dining','Dining',1.42,3.24],['Kitchen','Kitchen',4.19,2.08],
+  ['MainBed','Main bedroom',-2.17,7.62],['Bed2','Bedroom 2',-2.76,4.26],['Bed3','Bedroom 3',-1.86,2.02],
   ['Shared','Shared bath',.76,5.32],['Ensuite','En suite',.77,7.47],['Balcony','Balcony',-2.89,-1.4]
  ].map(([id,label,x,y],i)=>{
   const btn=document.createElement('button');btn.textContent=label;btn.dataset.room=id;
-  btn.setAttribute('aria-label','Enter '+label);btn.classList.toggle('pending',i>=3&&i<8);
+  btn.setAttribute('aria-label','Enter '+label);btn.classList.toggle('pending',i>=4&&i<9);
   btn.onclick=()=>selectCamera(id);roomPins.appendChild(btn);return {btn,p:new V(x,y,.63)}
  });
  function labels(){
@@ -276,7 +276,7 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   }
   shadows();scene.updateMatrixWorld();request()
  }
- const outline=[[-4.7,9.44],[0,9.44],[1.73,8.66],[1.73,4.55],[5.55,4.55],[5.55,.59],[3.03,.59],[3.03,-3.35],[-3.43,-3.35],[-3.58,0],[-3.58,3.05],[-4.7,3.05]];
+ const outline=[[-B2-10,N+10],[0,N+10],[F+10,EN+10],[F+10,L+10],[E+10,L+10],[E+10,KE-5],[G,-T],[W+10,-T-10],[-B-A-6,-T-10],[-B3-10,0],[-B3-10,P-10],[-B2-10,P-10]].map(v=>v.map(n=>n/100));
  let viewHeight=14;
  function project(){
   if(!width||!height)return;
@@ -411,19 +411,20 @@ function makeViewer(three,bytes,{canvas,selectCamera,show3,tip,failure}){
   [.10,-3.00,2.82,4.32],[-2.14,-3.00,.48,-.13],
   [-3.22,-3.09,-2.55,-.13],[-2.72,-2.51,-1.95,-1.29],
   [3.17,1.47,4.71,4.27],[2.64,1.16,3.35,1.78],
-  [-1.13,3.28,.31,4.28],[-1.07,3.36,-.24,5.98],
-  [-4.32,3.31,-1.44,5.95],[-1.66,3.57,-.97,4.13],
+  [-1.03,3.28,.31,4.28],[-.97,3.36,-.24,5.98],
+  [-B2/100+.18,3.31,-1.33,5.95],[-1.66,3.57,-.87,4.13],
   [-3.22,.21,-.81,2.91],[-1.02,2.67,-.38,3.45],
-  [-1.02,5.77,-.39,6.48],[-4.32,6.35,-.23,9.19],
-  [-.44,5.28,.36,5.74],[.12,5.14,1.43,5.82],
-  [-.47,7.21,.42,7.74],[.12,6.84,1.46,7.79]
+  [-1.02,5.77,-.39,6.48],[-B2/100+.18,6.35,-.23,9.19],
+  [-.44,5.28,.36,5.74],[.12,4.76,1.48,6.17],
+  [-.47,7.17,.42,7.63],[.12,6.81,1.48,7.78],
+  [2.6,-2.86,3.49,-2.32],[3.16,-3.11,G/100-.14,-.11]
  ];
  function walk(k){
   if(orbit()||!show3())return;
   const angle=yaw+({w:0,s:Math.PI,a:-Math.PI/2,d:Math.PI/2})[k];
   const x=eye.position.x+.125*Math.sin(angle),y=eye.position.y+.125*Math.cos(angle);
   const within=paths.some(([x0,y0,x1,y1])=>x>x0&&x<x1&&y>y0&&y<y1);
-  const blocked=['wardrobe','tv','fridge','run','washer','desk2','desk3','vanity','tub','basin'].some(key=>{
+  const blocked=Object.keys(faces).some(key=>{
    const [u,v,w,d]=faces[key];return 100*x>u-5&&100*x<u+w+5&&-100*y>v-5&&-100*y<v+d+5
   });
   if(within&&!blocked){eye.position.set(x,y,eye.position.z);project()}

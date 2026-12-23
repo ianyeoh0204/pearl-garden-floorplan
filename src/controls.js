@@ -11,8 +11,9 @@ function bbox(id,p){
  return [p[0]-w/2,p[1]-d/2,p[0]+w/2,p[1]+d/2]
 }
 function crosses(a,b,gap=0){return a[0]<b[2]+gap&&a[2]>b[0]-gap&&a[1]<b[3]+gap&&a[3]>b[1]-gap}
-const fixed=[[-165,T-47,65,T],[-344,-P-57,-221,-P-4],[-176,-60,-70,-13],[-69,-208,-12,-13]];
-const access=[[W-DL-3,D-DL,W,D+2],[W-42,-K1,W,-K2],[-B,84,-B+33,T-80],[-112,-P,-22,-P+96],[-C-93,-431,-C,-335],[-115,-M-96,-19,-M],[0,-L,54,-P]];
+const fittings=structure().fixtures;
+const fixed=Object.values(fittings).map(([x,y,w,d])=>[x,y,x+w,y+d]);
+const access=[[W-DL-3,D-DL-SL,W,D+2],[W-42,-K1,W,-K2],[-B,84,-B+33,T-80],[-112,-P,-22,-P+96],[-C-93,-431,-C,-335],[-115,-M-96,-19,-M],[-71,-788,-9,-704],[0,-L,54,-P]];
 function inside(id,p){
  const b=bbox(id,p),[x,y,u,v]=b;
  const room=(i,j,k,l)=>x>=i&&y>=j&&u<=k&&v<=l;
@@ -34,7 +35,7 @@ function problem(){
 function remember(){stack.push({layouts:copy(layouts),index,current});if(stack.length>80)stack.shift()}
 const dirty=i=>JSON.stringify(layouts[i])!==JSON.stringify(makePreset(i));
 function paint(){
- let s=render(active());
+ let s=render({...active(),interactive:!measuring});
  if(measuring&&marks.length){
    const [a,b]=marks;
    if(b){
@@ -51,9 +52,9 @@ function panel(){
  document.querySelectorAll('[data-index]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.textContent=['Fixed only','Current','Proposed'][i]+(dirty(i)?' *':'')});
  $('headline').textContent=dirty(index)?'Your arrangement':titles[index];
  $('intro').textContent=dirty(index)?'Your edits are kept in this view. Save the layout before closing the page.':[
- 'From dining, Bedroom 3 is on the left and Bedroom 2 is straight ahead. Turn right for the shared bathroom and main bedroom.',
- 'The long sofa is beside the kitchen. The loveseat faces the TV unit. The outer entrance is unverified. Bedroom and bathroom details are estimates.',
- 'The sofa faces the TV from the teal wall. A bench frees up space by the kitchen. The beds illustrate possible sizes.'][index];
+ 'From dining, the single room is on the left. The twin room is straight ahead. Turn right for the shared bathroom and main bedroom.',
+ 'The entrance cabinets are on your right as you walk in. Bedroom 2 has two single beds. Bedroom 3 has one bed and a curved desk. The bath is in the en suite.',
+ 'The long sofa faces the TV. A bench takes its old spot. One bed in Bedroom 2 is set aside to make more room beside the desk.'][index];
  $('piece').innerHTML='<option value="">Select a piece…</option>'+ids.map(id=>'<option value="'+id+'">'+items[id].name+(loc()[id]?'':' · set aside')+'</option>').join('');
  $('piece').value=current;
  const item=items[current],p=loc()[current];
@@ -93,8 +94,8 @@ $('reset').onclick=()=>{remember();layouts[index]=makePreset(index);current='';r
 $('piece').onchange=e=>{current=e.target.value;measure(false);refresh()};
 document.querySelectorAll('[data-index]').forEach((b,i)=>b.onclick=()=>{index=i;current='';options.route=i===0;measure(false);info('');refresh()});
 for(const k in options)$(k).onchange=e=>{options[k]=e.target.checked;paint()};
-$('metrics').innerHTML=[['Picture wall to sofa wall',W],['TV wall to teal wall',T],['Balcony doors to sofa wall',W+B],['TV wall to dining window',L+T],['Kitchen slider',K1-K2]].map(([k,n])=>'<div><span>'+k+'</span><b>'+metres(n)+'</b></div>').join('');
-$('reference').textContent='The living area uses '+home.pitch*10+' mm between grout lines. Estimated lower ceiling height is '+metres(home.lowerCeiling)+'.';
+$('metrics').innerHTML=[['Picture wall to sofa wall',W],['TV wall to teal wall',T],['Balcony doors to sofa wall',W+B],['TV wall to dining window',L+T],['Kitchen slider',K1-K2],['Main bed to wardrobe',bbox('mainBed',items.mainBed.a)[1]-fittings.closetMain[1]-fittings.closetMain[3]],['Twin room centre aisle',bbox('twin',items.twin.a)[1]-bbox('second',items.second.a)[3]]].map(([k,n])=>'<div><span>'+k+'</span><b>'+metres(n)+'</b></div>').join('');
+$('reference').textContent='The living area uses '+home.pitch*10+' mm between grout lines. Estimated lower ceiling height is '+metres(home.lowerCeiling)+'. Bedroom gaps refer to the original furniture positions.';
 function measure(enabled){
  measuring=enabled;marks=[];$('measure').setAttribute('aria-pressed',enabled);drawing.classList.toggle('measuring',enabled);
  $('measureNote').hidden=!enabled;$('measureNote').textContent='Select a start point';paint()
@@ -106,7 +107,8 @@ function show(){
  view[1]=clamp(view[1],bounds[1]-view[3]*.4,bounds[1]+bounds[3]-view[3]*.6);
  drawing.setAttribute('viewBox',view.join(' '));drawing.classList.toggle('overview',view[3]>900);$('percent').textContent=Math.round(Math.max(bounds[2]/view[2],bounds[3]/view[3])*100)+'%'
 }
-function fit(n=0){view=[bounds,[-445,-126,1090,545],[-159,-517,800,580],[-505,-980,732,1012]][n].slice();$('focus').value=n;show()}
+const focusAreas=[bounds,[-445,-126,1090,545],[-159,-517,800,580],[-505,-980,732,1012],[145,-97,486,507],[-501,-974,701,391],[-502,-645,539,368],[-395,-358,459,382],[-159,-907,379,504]];
+function fit(n=0){view=focusAreas[n].slice();$('focus').value=n;show()}
 $('focus').onchange=e=>fit(+e.target.value);$('fit').onclick=()=>fit();
 function zoom(f,a){
  const [x,y,w,h]=view;const next=clamp(f,Math.max(155/w,175/h),Math.min(bounds[2]/w,bounds[3]/h));
@@ -136,9 +138,10 @@ drawing.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary||drag)return;
  const a=point(e);
  if(measuring){if(marks.length===2)marks=[];marks.push(a);$('measureNote').textContent='Select the end point';paint();return}
+ const label=e.target.closest('[data-room-focus]');
  const id=e.target.closest('[data-piece]')?.dataset.piece||'';
  drawing.setPointerCapture(e.pointerId);current=id;
- drag={pid:e.pointerId,id,a,p:loc()[id]?.slice(),view:view.slice(),matrix:drawing.getScreenCTM().inverse(),moved:false};
+ drag={pid:e.pointerId,id,a,label:label?.dataset.roomFocus,client:[e.clientX,e.clientY],p:loc()[id]?.slice(),view:view.slice(),matrix:drawing.getScreenCTM().inverse(),moved:false};
  drawing.classList.add('dragging');refresh()
 });
 drawing.addEventListener('pointermove',e=>{
@@ -158,14 +161,17 @@ drawing.addEventListener('pointermove',e=>{
   if(!inside(drag.id,q))return;
   if(!drag.moved){if(Math.hypot(x,y)<2)return;remember();drag.moved=true}
   loc()[drag.id]=q;paint();$('warning').textContent=problem()
- }else{view[0]=drag.view[0]-x;view[1]=drag.view[1]-y;show()}
+ }else{if(Math.hypot(e.clientX-drag.client[0],e.clientY-drag.client[1])>=5)drag.moved=true;view[0]=drag.view[0]-x;view[1]=drag.view[1]-y;show()}
 });
 function stop(e){
  touches2.delete(e.pointerId);
  if(touches2.size<2)pinch2=null;
- if(!drag||drag.pid!==e.pointerId)return;drag=null;drawing.classList.remove('dragging');panel()}
+ if(!drag||drag.pid!==e.pointerId)return;
+ if(e.type==='pointerup'&&drag.label&&!drag.moved)fit(+drag.label);
+ drag=null;drawing.classList.remove('dragging');panel()}
 for(const k of ['pointerup','pointercancel','lostpointercapture'])drawing.addEventListener(k,stop);
 document.addEventListener('keydown',e=>{
+ if(['Enter',' '].includes(e.key)&&e.target.dataset?.roomFocus){e.preventDefault();fit(+e.target.dataset.roomFocus);return}
  if(e.key==='Escape'){measure(false);current='';refresh();return}
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click();return}
@@ -179,9 +185,14 @@ function download(name,type,payload){
 }
 function documentData(){return {project:'pearl-garden-plan',revision:home.revision,index,layouts}}
 function readDocument(j){
- if(!j||j.project!=='pearl-garden-plan'||j.revision!==home.revision||![0,1,2].includes(j.index)||!Array.isArray(j.layouts)||j.layouts.length!==3)throw Error('version');
- return j.layouts.map(row=>Object.fromEntries(ids.map(k=>{
+ if(!j||j.project!=='pearl-garden-plan'||![2,home.revision].includes(j.revision)||![0,1,2].includes(j.index)||!Array.isArray(j.layouts)||j.layouts.length!==3)throw Error('version');
+ return j.layouts.map((row,i)=>Object.fromEntries(ids.map(k=>{
   const p=row[k];
+  if(j.revision===2){
+   if(k==='second')return [k,makePreset(i)[k]];
+   // Keep old edits where possible. Reset incompatible bed footprints to the new arrangement.
+   if(['twin','mainBed','single','side'].includes(k)&&(!p||Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&!inside(k,p)))return [k,makePreset(i)[k]];
+  }
   if(p!==null&&(!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)||p[2]%90||Math.abs(p[2])>360||!inside(k,p)))throw Error('invalid furniture position');
   return [k,p]
  })))
@@ -191,8 +202,8 @@ $('export').onclick=()=>{const content=svg(active());download('pearl-garden-'+['
 $('open').onclick=()=>$('upload').click();
 $('upload').onchange=async()=>{
  const file=$('upload').files[0];if(!file)return;
- try{if(file.size>120000)throw Error('size');const j=JSON.parse(await file.text());const loaded=readDocument(j);remember();layouts=loaded;index=j.index;current='';options.route=index===0;fit();measure(false);refresh();info('Arrangements restored.')}
- catch{info('Choose a valid JSON layout saved by revision 02.')}
+ try{if(file.size>120000)throw Error('size');const j=JSON.parse(await file.text());const loaded=readDocument(j);remember();layouts=loaded;index=j.index;current='';options.route=index===0;fit();measure(false);refresh();info(j.revision===2?'Earlier layout restored. Check the beds against the updated built-ins.':'Arrangements restored.')}
+ catch{info('Choose a valid Pearl Garden layout saved by revision 02 or 03.')}
  finally{$('upload').value=''}
 };
 fit();refresh();
